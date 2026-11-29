@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Perfil - Aether Labs</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="bg-glow"></div>
+<header class="topbar"><div class="logo">✦ <span>AETHER</span> LABS</div><a href="index.html" class="btn-ghost">← Tienda</a></header>
+<main class="container fade-in">
+<div class="profile-card">
+<img id="pAvatar" width="120" class="avatar">
+<h2 id="pUsername"></h2><p id="pBio" class="muted"></p>
+<div class="stats"><div><b id="pSeguidores">0</b><span>Seguidores</span></div><div><b id="pLikes">0</b><span>Likes</span></div><div><b id="pPremium">No</b><span>Premium</span></div></div>
+<button id="btnSeguir" onclick="seguir()" style="display:none" class="btn-primary">Seguir</button>
+</div>
+<div class="card"><h3>Editar mi perfil</h3><div id="editBox" style="display:none"><input id="editUsername" placeholder="Nuevo nombre"><input id="editAvatar" placeholder="Link foto de perfil"><input id="editBio" placeholder="Tu descripción"><button onclick="guardarPerfil()" class="btn-primary">Guardar cambios</button></div></div>
+<h3 class="section-title">Sus APIs publicadas</h3><div id="susApis" class="grid"></div>
+</main><script src="app.js"></script><script>
+let perfilUser = new URLSearchParams(location.search).get('u') || localStorage.getItem('username')
+async function cargarPerfil(){
+  let res = await fetch(SERVER+'/perfil/'+perfilUser); let u = await res.json(); if(u.error) return alert('No existe')
+  document.getElementById('pUsername').innerText='@'+u.username
+  document.getElementById('pAvatar').src=u.avatar||'https://via.placeholder.com/120'
+  document.getElementById('pBio').innerText=u.bio||'Sin descripción'
+  document.getElementById('pPremium').innerText=u.premium?'Sí ✅':'No'
+  document.getElementById('pLikes').innerText=u.totalLikes||0
+  document.getElementById('pSeguidores').innerText=u.seguidores||0
+  document.getElementById('susApis').innerHTML=(u.misApis||[]).map(a=>`<div class="card api-card"><h4>${a.nombre}</h4><p>${a.descripcion}</p><small>${a.categoria} - ❤️ ${a.likes}</small></div>`).join('')||'<p>Sin APIs aún</p>'
+  if(localStorage.getItem('username')===u.username) document.getElementById('editBox').style.display='block'
+  else document.getElementById('btnSeguir').style.display='inline-block'
+  document.getElementById('editUsername').value=u.username; document.getElementById('editAvatar').value=u.avatar||''; document.getElementById('editBio').value=u.bio||''
+}
+async function guardarPerfil(){
+  let res = await fetch(SERVER+'/perfil/editar',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('token')},body:JSON.stringify({username:document.getElementById('editUsername').value,avatar:document.getElementById('editAvatar').value,bio:document.getElementById('editBio').value})})
+  let d = await res.json(); if(d.ok){localStorage.setItem('username',document.getElementById('editUsername').value); alert('Guardado'); location.reload()}
+}
+async function seguir(){ let res = await fetch(SERVER+'/seguir/'+perfilUser,{method:'POST',headers:{'Authorization':'Bearer '+localStorage.getItem('token')}}); let d=await res.json(); alert(d.siguiendo?'Siguiendo':'Dejaste de seguir'); cargarPerfil() }
+cargarPerfil()
+</script></body></html>

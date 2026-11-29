@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Registro - Aether Labs</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="bg-glow"></div><div class="auth-box fade-in">
+<div class="logo center">✦ <span>AETHER</span> LABS</div>
+<h2>Crea tu cuenta</h2><p class="muted">Únete a Aether Labs</p>
+<input id="username" placeholder="Nombre de usuario"><input id="email" placeholder="Correo"><input id="password" type="password" placeholder="Contraseña (mín 6)"><input id="confirmPassword" type="password" placeholder="Confirmar contraseña">
+<button onclick="registrar()" class="btn-primary full">Crear cuenta 🚀</button>
+<p>¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p><p><a href="index.html">← Volver</a></p></div>
+<script src="app.js"></script><script>
+async function registrar(){
+  let res = await fetch(SERVER+'/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('username').value,email:document.getElementById('email').value,password:document.getElementById('password').value,confirmPassword:document.getElementById('confirmPassword').value})})
+  let d = await res.json()
+  if(d.ok){localStorage.setItem('token',d.token);localStorage.setItem('username',d.username);location.href='index.html'}else alert(d.msg)
+}
+</script></body></html>
