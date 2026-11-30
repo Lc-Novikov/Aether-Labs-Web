@@ -1,31 +1,14 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard Dev - Aether Labs</title><link rel="stylesheet" href="style.css"></head>
-<body><div class="bg-glow"></div>
-<header class="topbar"><div class="logo">✦ <span>AETHER</span> LABS</div><a href="index.html" class="btn-ghost">← Tienda</a></header>
-<main class="container fade-in"><h1>Dashboard Dev 👨‍💻</h1><p id="estado" class="badge">Verificando Premium...</p>
-<div class="card"><h2>Publicar nueva API</h2>
-<input id="nombre" placeholder="Nombre de tu API"><input id="descripcion" placeholder="Descripción">
-<select id="categoria"><option>IA</option><option>Imágenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option></select>
-<div class="row3"><input id="ps" type="number" placeholder="Semanal $ - 1"><input id="pm" type="number" placeholder="Mensual $ - 3"><input id="pa" type="number" placeholder="Anual $ - 30"></div>
-<p class="muted">Sube .js o pega código:</p><input type="file" id="archivo" accept=".js"><textarea id="codigo" rows="8" placeholder="export async function run(query, body){ return {hola: 'soy tu API'} }"></textarea>
-<button onclick="subir()" class="btn-primary big">Publicar API 🚀</button></div>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Panel Dev — Aether Labs</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<body><div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="grid-bg"></div></div>
+<header class="topbar"><a href="index.html" class="brand"><span class="brand-mark">A</span><span>AETHER <em>LABS</em></span></a><a href="index.html" class="btn-ghost">Volver a la tienda</a></header>
+<main class="container"><div class="page-head"><div><h1>Panel de desarrollador</h1><p class="muted">Publica y gestiona tus APIs.</p></div><span class="pill-status"><span class="dot"></span><span id="estado">Verificando plan...</span></span></div>
+<div class="card"><h3>Publicar nueva API</h3><div class="form-grid"><div><label>Nombre</label><input id="nombre" placeholder="Ej: Generador de imágenes"></div><div><label>Categoría</label><select id="categoria"><option>IA</option><option>Imagenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option></select></div><div class="full"><label>Descripción</label><input id="descripcion" placeholder="Qué hace tu API"></div><div><label>Precio semanal ($)</label><input id="ps" type="number" value="1"></div><div><label>Precio mensual ($)</label><input id="pm" type="number" value="3"></div><div><label>Precio anual ($)</label><input id="pa" type="number" value="30"></div><div class="full"><label>Código o archivo .js</label><input type="file" id="archivo" accept=".js"><textarea id="codigo" rows="6" placeholder="export async function run(query, body){ return { mensaje: 'Hola desde mi API' } }"></textarea></div><button onclick="subir()" class="btn-primary large">Publicar API</button></div></div>
 <h2 class="section-title">Mis APIs</h2><div id="misApis" class="grid"></div></main>
 <script src="app.js"></script><script>
 let token = localStorage.getItem('token'); if(!token) location.href='login.html'
-async function cargar(){
-  let res = await fetch(SERVER+'/dev/mis-apis',{headers:{'Authorization':'Bearer '+token}}); let d = await res.json()
-  if(!d.ok){document.getElementById('estado').innerText=d.msg; return}
-  document.getElementById('estado').innerText='Eres Dev Premium ✅'
-  document.getElementById('misApis').innerHTML=d.misApis.map(a=>`<div class="card api-card"><h3>${a.nombre}</h3><p>${a.descripcion}</p><small>${a.categoria} | $${a.precio_semanal} / $${a.precio_mensual} / $${a.precio_anual} | ❤️ ${a.likes}</small><br><button onclick="eliminar('${a.id}')" class="btn-ghost">Eliminar</button></div>`).join('')
-}
-async function subir(){
-  let form = new FormData()
-  form.append('nombre',document.getElementById('nombre').value); form.append('descripcion',document.getElementById('descripcion').value); form.append('categoria',document.getElementById('categoria').value)
-  form.append('precio_semanal',document.getElementById('ps').value||1); form.append('precio_mensual',document.getElementById('pm').value||3); form.append('precio_anual',document.getElementById('pa').value||30)
-  form.append('codigo',document.getElementById('codigo').value)
-  let f=document.getElementById('archivo').files[0]; if(f) form.append('archivo',f)
-  let res = await fetch(SERVER+'/dev/subir-api',{method:'POST',headers:{'Authorization':'Bearer '+token},body:form}); let d=await res.json(); alert(d.msg||d.error); if(d.ok) cargar()
-}
-async function eliminar(id){ if(!confirm('¿Borrar?')) return; await fetch(SERVER+'/dev/eliminar-api',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({id})}); cargar() }
+async function cargar(){ let res = await fetch(SERVER+'/dev/mis-apis',{headers:{'Authorization':'Bearer '+token}}); let d = await res.json(); if(!d.ok){document.getElementById('estado').innerText=d.msg; return} document.getElementById('estado').innerText='Plan Premium activo'; document.getElementById('misApis').innerHTML=d.misApis.map(a=>`<div class="card api-card"><span class="tag">${a.categoria}</span><h3>${a.nombre}</h3><p class="muted">${a.descripcion}</p><small>$${a.precio_semanal} / $${a.precio_mensual} / $${a.precio_anual} · ${a.likes} me gusta</small><br><button onclick="eliminar('${a.id}')" class="btn-ghost" style="margin-top:10px">Eliminar</button></div>`).join('')||'<p class="muted">Aún no has publicado APIs.</p>' }
+async function subir(){ let form = new FormData(); form.append('nombre',document.getElementById('nombre').value); form.append('descripcion',document.getElementById('descripcion').value); form.append('categoria',document.getElementById('categoria').value); form.append('precio_semanal',document.getElementById('ps').value||1); form.append('precio_mensual',document.getElementById('pm').value||3); form.append('precio_anual',document.getElementById('pa').value||30); form.append('codigo',document.getElementById('codigo').value); let f=document.getElementById('archivo').files[0]; if(f) form.append('archivo',f); let res = await fetch(SERVER+'/dev/subir-api',{method:'POST',headers:{'Authorization':'Bearer '+token},body:form}); let d=await res.json(); alert(d.msg||d.error); if(d.ok) cargar() }
+async function eliminar(id){ if(!confirm('¿Eliminar esta API?')) return; await fetch(SERVER+'/dev/eliminar-api',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({id})}); cargar() }
 cargar()
 </script></body></html>
