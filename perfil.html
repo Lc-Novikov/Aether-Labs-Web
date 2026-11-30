@@ -10,38 +10,48 @@
   <a href="index.html" class="btn-primary">Ir a recargar / canjear</a>
   <a href="dashboard-dev.html" class="btn-ghost">Subir API</a>
 </div>
-<div class="card"><h3>Editar perfil</h3><div id="editBox" style="display:none" class="form-grid"><div><label>Nombre de usuario</label><input id="editUsername"></div><div><label>Foto de perfil</label><input type="file" id="editAvatarFile" accept="image/*"><small class="muted">Elige una foto de tu galería. Máximo 2MB.</small><img id="previewAvatar" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-top:8px;display:none"></div><div class="full"><label>Biografía</label><input id="editBio" placeholder="Cuéntanos sobre ti"></div><button onclick="guardarPerfil()" class="btn-primary">Guardar cambios</button></div></div>
+<div class="card"><h3>Editar perfil</h3><div id="editBox" style="display:none" class="form-grid"><div><label>Nombre de usuario</label><input id="editUsername" readonly style="opacity:0.6;"><small class="muted">El usuario no se puede cambiar.</small></div><div><label>Foto de perfil</label><input type="file" id="editAvatarFile" accept="image/*"><small class="muted">Elige una foto de tu galería. Máximo 2MB.</small><img id="previewAvatar" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-top:8px;display:none"></div><div class="full"><label>Biografía</label><input id="editBio" placeholder="Cuéntanos sobre ti"></div><button onclick="guardarPerfil()" class="btn-primary">Guardar cambios</button></div></div>
 <h2 class="section-title">APIs publicadas</h2><div id="susApis" class="grid"></div></main>
 <script src="app.js"></script><script>
 let perfilUser = new URLSearchParams(location.search).get('u') || localStorage.getItem('username')
 async function cargarPerfil(){
-  let res = await fetch(SERVER+'/perfil/'+perfilUser); let u = await res.json(); if(u.error) return alert('Este perfil no existe')
-  document.getElementById('pUsername').innerText='@'+u.username
-  let av = u.avatar || ''
-  if(av.startsWith('/avatar/')) av = SERVER + av
-  else if(!av) av = 'https://ui-avatars.com/api/?name='+u.username+'&background=0B1B3A&color=fff'
-  document.getElementById('pAvatar').src=av
-  document.getElementById('pBio').innerText=u.bio||'Sin descripción todavía.'
-  document.getElementById('pPremium').innerText=u.premium?'Premium':'Estándar'
-  document.getElementById('pLikes').innerText=u.totalLikes||0
-  document.getElementById('pSeguidores').innerText=u.seguidores||0
-  if(u.esOficial || u.rol==='admin'){
-    document.getElementById('pUsername').innerHTML = '@'+u.username + ' <span style="background:#2EEA8A;color:#040B1E;font-size:11px;padding:4px 8px;border-radius:100px;vertical-align:middle">✓ CUENTA OFICIAL</span>'
-    document.getElementById('pPremium').innerText = 'Oficial'
-  }
-  document.getElementById('susApis').innerHTML=(u.misApis||[]).map(a=>`<div class="card api-card"><span class="tag">${a.categoria}</span><h3>${a.nombre}</h3><p class="muted">${a.descripcion}</p><small>${a.likes} me gusta</small></div>`).join('')||'<p class="muted">Este usuario aún no ha publicado APIs.</p>'
-  if(localStorage.getItem('username')===u.username) document.getElementById('editBox').style.display='grid'
-  else document.getElementById('btnSeguir').style.display='inline-flex'
-  document.getElementById('editUsername').value=u.username; document.getElementById('editBio').value=u.bio||''
-  if(localStorage.getItem('username') === u.username){
-    document.getElementById('miCreditoBox').style.display = 'block'
-    let rb = await fetch(SERVER + '/billetera', {headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
-    let db = await rb.json()
-    if(db.ok){
-      document.getElementById('perfilCredito').innerText = db.credito
-      document.getElementById('perfilPremiumHasta').innerText = db.premium_hasta || '-'
+  try{
+    let res = await fetch(SERVER+'/perfil/'+encodeURIComponent(perfilUser));
+    let u = await res.json();
+    if(!u.ok && u.msg) return alert('Este perfil no existe: '+u.msg);
+    // FIX: tu server devuelve perfil.bio adentro de u.perfil, no u.bio directo
+    let bio = (u.perfil && u.perfil.bio) || u.bio || 'Sin descripción todavía.';
+    let esPremium = u.premium===true || (u.premium && u.premium.activo);
+    document.getElementById('pUsername').innerText='@'+u.username
+    let av = u.avatar || ''
+    if(av.startsWith('/avatar/')) av = SERVER + av
+    else if(av && !av.startsWith('http')) av = SERVER + '/avatar/' + av
+    else if(!av) av = 'https://ui-avatars.com/api/?name='+u.username+'&background=0B1B3A&color=fff'
+    document.getElementById('pAvatar').src=av
+    document.getElementById('pBio').innerText=bio
+    document.getElementById('pPremium').innerText= esPremium ? 'Premium' : 'Estándar'
+    document.getElementById('pLikes').innerText= u.totalLikes || 0
+    document.getElementById('pSeguidores').innerText= u.seguidores || 0
+    if(u.esOficial || u.rol==='admin' || u.rol==='creador'){
+      document.getElementById('pUsername').innerHTML = '@'+u.username + ' <span style="background:#2EEA8A;color:#040B1E;font-size:11px;padding:4px 8px;border-radius:100px;vertical-align:middle">✓ CUENTA OFICIAL</span>'
+      document.getElementById('pPremium').innerText = 'Oficial'
     }
-  }
+    // FIX: tu server devuelve publicaciones / misApis, aceptamos los 2
+    let listaApis = u.misApis || u.publicaciones || [];
+    document.getElementById('susApis').innerHTML=listaApis.map(a=>`<div class="card api-card"><span class="tag">${a.categoria}</span><h3>${a.nombre}</h3><p class="muted">${a.descripcion}</p><small>${a.likes||0} me gusta</small></div>`).join('')||'<p class="muted">Este usuario aún no ha publicado APIs.</p>'
+    if(localStorage.getItem('username')===u.username) document.getElementById('editBox').style.display='grid'
+    else document.getElementById('btnSeguir').style.display='inline-flex'
+    document.getElementById('editUsername').value=u.username; document.getElementById('editBio').value=(u.perfil && u.perfil.bio) || u.bio || ''
+    if(localStorage.getItem('username') === u.username){
+      document.getElementById('miCreditoBox').style.display = 'block'
+      let rb = await fetch(SERVER + '/billetera', {headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
+      let db = await rb.json()
+      if(db.ok){
+        document.getElementById('perfilCredito').innerText = db.credito
+        document.getElementById('perfilPremiumHasta').innerText = db.premium_hasta || u.premium_hasta || '-'
+      }
+    }
+  }catch(e){ alert('No se pudo cargar el perfil: '+e.message) }
 }
 async function guardarPerfil(){
   let fileInput = document.getElementById('editAvatarFile')
@@ -50,13 +60,18 @@ async function guardarPerfil(){
     let r = await fetch(SERVER+'/perfil/avatar',{method:'POST',headers:{'Authorization':'Bearer '+localStorage.getItem('token')},body:fd})
     let dd = await r.json(); if(!dd.ok) return alert(dd.msg)
   }
-  let res = await fetch(SERVER+'/perfil/editar',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('token')},body:JSON.stringify({username:document.getElementById('editUsername').value,bio:document.getElementById('editBio').value})})
-  let d=await res.json(); if(d.ok){localStorage.setItem('username',document.getElementById('editUsername').value); alert('Perfil actualizado'); location.reload()}
+  // FIX: tu server espera {nombre, bio}, no {username, bio}
+  let res = await fetch(SERVER+'/perfil/editar',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('token')},body:JSON.stringify({nombre:document.getElementById('editUsername').value,bio:document.getElementById('editBio').value})})
+  let d=await res.json(); if(d.ok){ alert('Perfil actualizado'); location.reload() } else alert(d.msg||'Error al guardar')
 }
 document.getElementById('editAvatarFile').addEventListener('change', e=>{
   let f = e.target.files[0]; if(!f) return
   let img = document.getElementById('previewAvatar'); img.src = URL.createObjectURL(f); img.style.display='block'
 })
-async function seguir(){ let res = await fetch(SERVER+'/seguir/'+perfilUser,{method:'POST',headers:{'Authorization':'Bearer '+localStorage.getItem('token')}}); let d=await res.json(); alert(d.siguiendo?'Ahora sigues a este usuario':'Dejaste de seguir'); cargarPerfil() }
+async function seguir(){
+  // FIX: tu server tiene POST /seguir con {usuario}, no /seguir/:usuario
+  let res = await fetch(SERVER+'/seguir',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+localStorage.getItem('token')},body:JSON.stringify({usuario:perfilUser})});
+  let d=await res.json(); alert(d.siguiendo?'Ahora sigues a este usuario':'Dejaste de seguir'); cargarPerfil()
+}
 cargarPerfil()
 </script></body></html>
