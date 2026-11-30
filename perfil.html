@@ -3,6 +3,13 @@
 <body><div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="grid-bg"></div></div>
 <header class="topbar"><a href="index.html" class="brand"><span class="brand-mark">A</span><span>AETHER <em>LABS</em></span></a><a href="index.html" class="btn-ghost">Volver a la tienda</a></header>
 <main class="container"><div class="profile-card"><img id="pAvatar" class="avatar-large"><div><h1 id="pUsername"></h1><p id="pBio" class="muted"></p><div class="profile-stats"><span><b id="pSeguidores">0</b> Seguidores</span><span><b id="pLikes">0</b> Me gusta</span><span><b id="pPremium">Estándar</b> Plan</span></div><button id="btnSeguir" onclick="seguir()" style="display:none" class="btn-primary">Seguir</button></div></div>
+<div class="card" id="miCreditoBox" style="display:none; margin-top:14px;">
+  <h3>Mi Billetera</h3>
+  <div style="font-size:26px; font-weight:800;">$<span id="perfilCredito">0</span> USD</div>
+  <p class="muted">Premium hasta: <span id="perfilPremiumHasta">-</span></p>
+  <a href="index.html" class="btn-primary">Ir a recargar / canjear</a>
+  <a href="dashboard-dev.html" class="btn-ghost">Subir API</a>
+</div>
 <div class="card"><h3>Editar perfil</h3><div id="editBox" style="display:none" class="form-grid"><div><label>Nombre de usuario</label><input id="editUsername"></div><div><label>Foto de perfil</label><input type="file" id="editAvatarFile" accept="image/*"><small class="muted">Elige una foto de tu galería. Máximo 2MB.</small><img id="previewAvatar" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-top:8px;display:none"></div><div class="full"><label>Biografía</label><input id="editBio" placeholder="Cuéntanos sobre ti"></div><button onclick="guardarPerfil()" class="btn-primary">Guardar cambios</button></div></div>
 <h2 class="section-title">APIs publicadas</h2><div id="susApis" class="grid"></div></main>
 <script src="app.js"></script><script>
@@ -26,6 +33,15 @@ async function cargarPerfil(){
   if(localStorage.getItem('username')===u.username) document.getElementById('editBox').style.display='grid'
   else document.getElementById('btnSeguir').style.display='inline-flex'
   document.getElementById('editUsername').value=u.username; document.getElementById('editBio').value=u.bio||''
+  if(localStorage.getItem('username') === u.username){
+    document.getElementById('miCreditoBox').style.display = 'block'
+    let rb = await fetch(SERVER + '/billetera', {headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
+    let db = await rb.json()
+    if(db.ok){
+      document.getElementById('perfilCredito').innerText = db.credito
+      document.getElementById('perfilPremiumHasta').innerText = db.premium_hasta || '-'
+    }
+  }
 }
 async function guardarPerfil(){
   let fileInput = document.getElementById('editAvatarFile')
