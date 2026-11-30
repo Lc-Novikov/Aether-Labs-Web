@@ -7,7 +7,7 @@
 <div id="anunciosBox"></div>
 <h1>Explorar APIs</h1>
 <input id="buscar" placeholder="Buscar API..." oninput="cargarApis()">
-<select id="filtroCat" onchange="cargarApis()"><option value="">Todas las categorías</option><option>IA</option><option>Imagenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option></select>
+<select id="filtroCat" onchange="cargarApis()"><option value="">Todas las categorías</option></select>
 <div id="listaApis" class="grid" style="margin-top:14px;"></div>
 <div class="card" style="margin-top:20px;">
   <div style="display:flex; justify-content:space-between; align-items:center;"><h2 style="margin:0;">Mi Billetera</h2><button onclick="abrirRecarga()" class="btn-primary">Recargar con Yape</button></div>
@@ -57,6 +57,13 @@ function pintarMenu(){
 async function cargarEvento(){
   let r=await fetch(SERVER+'/evento-activo'); let e=await r.json()
   if(e && e.nombre){ document.getElementById('bannerEvento').style.display='block'; document.getElementById('textoEvento').innerText=e.nombre+' - '+e.descuento+'% de descuento en todo'; document.getElementById('subEvento').innerText='Del '+e.inicio+' al '+e.fin }
+}
+async function cargarCategorias(){
+  try{
+    let r=await fetch(SERVER+'/categorias'); let lista=await r.json()
+    let sel=document.getElementById('filtroCat')
+    sel.innerHTML='<option value="">Todas las categorías</option>' + lista.map(c=>`<option value="${c.nombre}">${c.nombre} (${c.cantidad})</option>`).join('')
+  }catch(e){ console.log('No se pudo cargar categorias', e) }
 }
 async function cargarApis(){
   let buscar=document.getElementById('buscar').value; let cat=document.getElementById('filtroCat').value
@@ -153,5 +160,5 @@ async function pagarCarritoSeleccionado(){
   if(!d.ok){ if(d.msg.includes('No tienes suficientes')){ if(confirm(d.msg+'. Quieres recargar con Yape ahora?')) abrirRecarga(); return } return alert(d.msg) }
   alert(d.msg+'. Te quedan $'+d.credito_restante+' de crédito. Tu API Key ya está en Mis API Keys 👇'); cargarBilletera(); cargarCarrito(); verKeys(); document.getElementById('cardKeys').scrollIntoView({behavior:'smooth'})
 }
-pintarMenu(); cargarEvento(); cargarApis(); cargarBilletera(); cargarCarrito(); if(localStorage.getItem('token')) verKeys()
+pintarMenu(); cargarEvento(); cargarCategorias(); cargarApis(); cargarBilletera(); cargarCarrito(); if(localStorage.getItem('token')) verKeys()
 </script></body></html>
