@@ -40,31 +40,50 @@ async function verCarrito(){
   if(!cc || !car) return
   let res = await fetch(SERVER+'/carrito',{headers:{'Authorization':'Bearer '+token}}); let items = await res.json()
   cc.innerText=items.length
-  // SOLO MUESTRA EL CARRITO, NO HAY BOTON DE YAPE AQUI. SE PAGA SOLO CON CREDITOS EN index.html
   car.innerHTML = items.length ? items.map(i=>`<div class="cart-item"><span>${i.nombre}</span><span>${i.plan} - $${i.plan==='semanal'?i.precio_semanal:i.plan==='mensual'?i.precio_mensual:i.precio_anual}</span></div>`).join('') : '<p class="muted">Tu carrito está vacío</p>'
 }
-// ===== MIS KEYS =====
+// ===== MIS KEYS - YA CON ENDPOINT Y CODIGO PARA BOT =====
 async function verKeys(){
   let k = document.getElementById('misKeys');
   if(!k) return;
   if(!token || !username){ k.innerHTML = '<p class="muted">Inicia sesión para ver tus Keys.</p>'; return; }
   k.innerHTML = '<p class="muted">Cargando tus Keys...</p>';
   try{
-    let res = await fetch(SERVER+'/mis-keys/'+username,{headers:{'Authorization':'Bearer '+token}});
+    let res = await fetch(SERVER+'/mis-keys',{headers:{'Authorization':'Bearer '+token}});
     let keys = await res.json();
     if(!keys || !keys.length){ k.innerHTML = '<p class="muted">Sin compras todavía. Compra una API con créditos y aquí aparecerá tu API Key al instante.</p>'; return; }
-    k.innerHTML = keys.map(k=>`
-      <div class="card key-card" style="margin-bottom:12px">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="color:#0F172A">${k.api_id}</b><span style="background:${k.activa ? '#DCFCE7' : '#FEE2E2'};color:${k.activa ? '#166534' : '#991B1B'};padding:5px 10px;border-radius:100px;font-size:12px;font-weight:700">${k.activa ? '✅ Activa' : '❌ Inactiva'} - ${k.plan}</span></div>
-        <code style="word-break:break-all;background:#0F172A;color:#fff;padding:10px;border-radius:8px;display:block;margin:10px 0">${k.key}</code>
-        <small class="muted">Expira: ${new Date(k.expira).toLocaleDateString('es-PE')} | Usa: curl ${SERVER}/usar/${k.api_id} -H "x-api-key: ${k.key}"</small>
-        <div style="display:flex;gap:8px;margin-top:10px"><button onclick="navigator.clipboard.writeText('${k.key}');alert('Key copiada ✅')" class="btn-primary" style="padding:9px 14px;font-size:13px">📋 Copiar Key</button><button onclick="probarKey('${k.api_id}','${k.key}')" class="btn-ghost" style="padding:9px 14px;font-size:13px">▶ Probar API</button></div>
+    let baseURL = window.location.origin + '/api';
+    k.innerHTML = keys.map(item=>`
+      <div class="card key-card" style="margin-bottom:12px;text-align:left;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b>${item.nombre || item.api_id}</b><span style="background:#DCFCE7;color:#166534;padding:5px 10px;border-radius:100px;font-size:12px;font-weight:700">✅ Activa - ${item.plan}</span></div>
+        <p class="muted" style="font-size:12px;">Expira: ${item.expira}</p>
+        <label style="font-size:12px;font-weight:700;">1. Tu Key:</label>
+        <code style="word-break:break-all;background:#0F172A;color:#fff;padding:10px;border-radius:8px;display:block;margin:6px 0">${item.key}</code>
+        <button onclick="navigator.clipboard.writeText('${item.key}');alert('Key copiada ✅')" class="btn-primary" style="padding:9px 14px;font-size:13px">📋 Copiar Key</button>
+        <label style="font-size:12px;font-weight:700;display:block;margin-top:14px;">2. Tu Endpoint para tu bot:</label>
+        <code style="word-break:break-all;background:#1A1430;color:#C4B5FD;padding:10px;border-radius:8px;display:block;margin:6px 0">${baseURL}/usar/${item.id}?q=Olakausa</code>
+        <button onclick="navigator.clipboard.writeText('${baseURL}/usar/${item.id}?q=Olakausa');alert('Endpoint copiado ✅')" class="btn-ghost" style="padding:9px 14px;font-size:13px">📋 Copiar Endpoint</button>
+        <label style="font-size:12px;font-weight:700;display:block;margin-top:14px;">3. Código listo para tu bot de WhatsApp:</label>
+        <pre id="code-${item.id}" style="background:#0F172A;color:#fff;padding:10px;border-radius:8px;white-space:pre-wrap;font-size:12px;overflow:auto;">// Comando !spotify en tu bot
+let q = 'Olakausa'
+let res = await fetch('${baseURL}/usar/${item.id}?q=' + encodeURIComponent(q), {
+  headers: { 'x-api-key': '${item.key}' }
+})
+let data = await res.json()
+let cancion = data.resultado.primero
+// cancion.titulo, cancion.artista, cancion.portada, cancion.preview_30s</pre>
+        <button onclick="copiarCodigoBot('${item.id}')" class="btn-primary" style="padding:9px 14px;font-size:13px;margin-top:6px;">📋 Copiar código completo para tu bot</button>
+        <button onclick="probarKey('${item.id}','${item.key}')" class="btn-ghost" style="padding:9px 14px;font-size:13px">▶ Probar API</button>
       </div>`).join('');
   }catch(e){ k.innerHTML = '<p style="color:red">No se pudo conectar con el servidor.</p>'; }
 }
+function copiarCodigoBot(id){
+  let txt = document.getElementById('code-'+id).innerText;
+  navigator.clipboard.writeText(txt).then(()=>alert('Código copiado ✅ Pégalo en tu bot'));
+}
 async function probarKey(api_id, key){
   try{
-    let res = await fetch(SERVER + '/usar/' + api_id, { headers: { 'x-api-key': key } });
+    let res = await fetch(SERVER + '/usar/' + api_id + '?q=Olakausa', { headers: { 'x-api-key': key } });
     let data = await res.json();
     alert('Respuesta de la API:\n' + JSON.stringify(data, null, 2));
   }catch(e){ alert('Error al probar: ' + e.message) }
