@@ -10,8 +10,8 @@
 <select id="filtroCat" onchange="cargarApis()"><option value="">Todas las categorías</option><option>IA</option><option>Imagenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option></select>
 <div id="listaApis" class="grid" style="margin-top:14px;"></div>
 <div class="card" style="margin-top:20px;">
-  <div style="display:flex; justify-content:space-between; align-items:center;"><h2 style="margin:0;">Mi Billetera</h2><button onclick="abrirRecarga()" class="btn-primary">Recargar</button></div>
-  <p class="muted" style="font-size:13px;">Tus créditos son en USD. Con ellos compras Premium y APIs sin pagar por cada producto.</p>
+  <div style="display:flex; justify-content:space-between; align-items:center;"><h2 style="margin:0;">Mi Billetera</h2><button onclick="abrirRecarga()" class="btn-primary">Recargar con Yape</button></div>
+  <p class="muted" style="font-size:13px;">Tus créditos son en USD. Primero recargas con Yape, y con esos créditos compras Premium y APIs. Las APIs NO se pagan con Yape directo.</p>
   <div style="font-size:28px; font-weight:800; margin:10px 0;">$<span id="miCredito">0</span> <span style="font-size:14px; color:#94a3b8;">USD de crédito</span></div>
   <button onclick="comprarPremiumConCreditos()" class="btn-primary">Comprar Premium con créditos - $5 / mes</button>
   <div id="recargaBox" style="display:none; border-top:1px solid #1e293b; padding-top:14px; margin-top:14px;">
@@ -20,15 +20,15 @@
     <label>Tu país</label>
     <select id="paisRecarga" onchange="actualizarMontoLocal()"><option value="PE">Perú - Soles</option><option value="CO">Colombia - Pesos</option><option value="MX">México - Pesos</option><option value="AR">Argentina - Pesos</option><option value="CL">Chile - Pesos</option><option value="US">Estados Unidos - Dólares</option><option value="ES">España - Euros</option><option value="BR">Brasil - Reales</option><option value="EC">Ecuador - Dólares</option><option value="BO">Bolivia - Bolivianos</option><option value="PY">Paraguay - Guaraníes</option><option value="UY">Uruguay - Pesos</option></select>
     <div style="background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:12px; margin:10px 0;">Vas a pagar: <b id="montoLocalTexto">74 PEN</b><br><small class="muted">Tasa: <span id="tasaTexto">1 USD = 3.70 PEN</span></small><br><small class="muted">Te llegarán: <b id="creditoQueLlega">20 USD</b> de crédito</small></div>
-    <button onclick="crearRecarga()" class="btn-primary full large">Crear recarga</button>
-    <div id="pasoOperacion" style="display:none; margin-top:12px;"><label>Número de operación de Yape</label><input id="operacionRecarga" placeholder="Ej: 12345678"><button onclick="confirmarRecarga()" class="btn-primary full">Confirmar pago</button><p class="muted" style="font-size:12px;">Paga el monto exacto a Aether Labs en Yape y pega tu número de operación.</p></div>
+    <button onclick="crearRecarga()" class="btn-primary full large">Crear recarga con Yape</button>
+    <div id="pasoOperacion" style="display:none; margin-top:12px;"><label>Número de operación de Yape</label><input id="operacionRecarga" placeholder="Ej: 12345678"><button onclick="confirmarRecarga()" class="btn-primary full">Confirmar pago Yape</button><p class="muted" style="font-size:12px;">Paga el monto exacto a Aether Labs en Yape y pega tu número de operación. Esto es SOLO para recargar créditos.</p></div>
   </div>
   <div style="margin-top:12px; border-top:1px solid #1e293b; padding-top:12px;"><label>Canjear código - 10 caracteres</label><input id="inputCanje" placeholder="Ej: MLjgyH5J8n" maxlength="10"><button onclick="canjearCodigo()" class="btn-ghost full">Canjear</button></div>
   <div style="margin-top:12px;"><label>Cupón de descuento - 10 caracteres</label><input id="inputCupon" placeholder="Ej: BIENVENIDO" maxlength="10"><button onclick="aplicarCupon()" class="btn-ghost full">Aplicar cupón</button><p id="infoCupon" class="muted" style="font-size:12px;"></p></div>
 </div>
 <div class="card" style="margin-top:20px;">
   <div style="display:flex; justify-content:space-between; align-items:center;"><h2 style="margin:0;">Carrito</h2><button onclick="vaciarCarrito()" class="btn-ghost" style="font-size:13px;">Vaciar todo</button></div>
-  <p class="muted" style="font-size:13px;">Marca los productos que quieres pagar. El total es solo de los marcados.</p>
+  <p class="muted" style="font-size:13px;">Marca los productos que quieres pagar. Se paga SOLO con créditos, no con Yape.</p>
   <div id="listaCarrito"></div>
   <div id="carritoVacio" style="display:none;"><p class="muted">Tu carrito está vacío. Agrega una API desde Explorar APIs.</p></div>
   <div id="resumenCarrito" style="display:none; border-top:1px solid #1e293b; margin-top:14px; padding-top:14px;">
@@ -37,6 +37,14 @@
     <button onclick="pagarCarritoSeleccionado()" class="btn-primary large full" style="margin-top:12px;">Pagar con créditos</button>
   </div>
 </div>
+<div class="card" id="cardKeys" style="margin-top:20px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <h2 style="margin:0;">🔑 Mis API Keys</h2>
+    <button onclick="verKeys()" class="btn-ghost" style="font-size:13px;">Actualizar Keys</button>
+  </div>
+  <p class="muted" style="font-size:13px;">Cuando compras una API con créditos, aquí aparece tu Key al instante. Sin esta Key no puedes usar la API. Cópiala y úsala con el header <code>x-api-key</code>.</p>
+  <div id="misKeys"><p class="muted">Cargando tus Keys...</p></div>
+</div>
 </main>
 <script src="app.js"></script>
 <script>
@@ -44,7 +52,7 @@ let carritoData=[]; let tasasGlobal={}; let recargaActualId=null
 function pintarMenu(){
   let menu = document.getElementById('menuUser'); let t = localStorage.getItem('token'); let u = localStorage.getItem('username')
   if(!t){ menu.innerHTML = `<a href="login.html" class="btn-ghost">Iniciar sesión</a> <a href="register.html" class="btn-primary">Crear cuenta</a>`; return }
-  menu.innerHTML = `Hola, @${u} <a href="perfil.html" class="btn-ghost">Mi Perfil</a> <a href="dashboard-dev.html" class="btn-ghost">Subir API</a> <button onclick="logout()" class="btn-ghost">Salir</button>`
+  menu.innerHTML = `Hola, @${u} <button onclick="document.getElementById('cardKeys').scrollIntoView({behavior:'smooth'});verKeys()" class="btn-ghost">🔑 Mis Keys</button> <a href="perfil.html" class="btn-ghost">Mi Perfil</a> <a href="dashboard-dev.html" class="btn-ghost">Subir API</a> <button onclick="logout()" class="btn-ghost">Salir</button>`
 }
 async function cargarEvento(){
   let r=await fetch(SERVER+'/evento-activo'); let e=await r.json()
@@ -79,7 +87,7 @@ async function crearRecarga(){
   let monto=document.getElementById('montoRecarga').value; let pais=document.getElementById('paisRecarga').value
   let res=await fetch(SERVER+'/billetera/recargar/crear',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({monto_usd:monto,pais})})
   let d=await res.json(); if(!d.ok) return alert(d.msg)
-  recargaActualId=d.recarga_id; document.getElementById('pasoOperacion').style.display='block'; alert('Recarga creada. Paga '+d.monto_local+' '+d.moneda+' a '+d.titular+' en Yape')
+  recargaActualId=d.recarga_id; document.getElementById('pasoOperacion').style.display='block'; alert('Recarga creada. Paga '+d.monto_local+' '+d.moneda+' a '+d.titular+' en Yape. Esto es SOLO para recargar créditos.')
 }
 async function confirmarRecarga(){
   let operacion=document.getElementById('operacionRecarga').value
@@ -142,8 +150,8 @@ async function pagarCarritoSeleccionado(){
   if(cupon && cupon.length !== 10) cupon = ''
   let res=await fetch(SERVER+'/billetera/comprar-carrito',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({seleccionados,cupon})})
   let d=await res.json()
-  if(!d.ok){ if(d.msg.includes('No tienes suficientes')){ if(confirm(d.msg+'. Quieres recargar ahora?')) abrirRecarga(); return } return alert(d.msg) }
-  alert(d.msg+'. Te quedan $'+d.credito_restante+' de crédito'); cargarBilletera(); cargarCarrito()
+  if(!d.ok){ if(d.msg.includes('No tienes suficientes')){ if(confirm(d.msg+'. Quieres recargar con Yape ahora?')) abrirRecarga(); return } return alert(d.msg) }
+  alert(d.msg+'. Te quedan $'+d.credito_restante+' de crédito. Tu API Key ya está en Mis API Keys 👇'); cargarBilletera(); cargarCarrito(); verKeys(); document.getElementById('cardKeys').scrollIntoView({behavior:'smooth'})
 }
-pintarMenu(); cargarEvento(); cargarApis(); cargarBilletera(); cargarCarrito()
+pintarMenu(); cargarEvento(); cargarApis(); cargarBilletera(); cargarCarrito(); if(localStorage.getItem('token')) verKeys()
 </script></body></html>
