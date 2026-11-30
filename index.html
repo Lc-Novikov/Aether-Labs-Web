@@ -43,7 +43,7 @@
     <h2 style="margin:0;">Mis API Keys</h2>
     <button onclick="verKeys()" class="btn-ghost" style="font-size:13px;">Actualizar Keys</button>
   </div>
-  <p class="muted" style="font-size:13px;">Cuando compras una API con créditos, aquí aparece tu Key al instante. Sin esta Key no puedes usar la API. Cópiala y úsala con el header <code>x-api-key</code>.</p>
+  <p class="muted" style="font-size:13px;">Cuando compras una API con créditos, aquí aparece tu Key al instante. Copia tu Key, tu Endpoint y el código listo para tu bot de WhatsApp. Sin esta Key no puedes usar la API.</p>
   <div id="misKeys"><p class="muted">Cargando tus Keys...</p></div>
 </div>
 </main>
@@ -145,7 +145,7 @@ async function aplicarCupon(){
   if(!codigo || codigo.length !== 10) return alert('El cupón debe tener exactamente 10 caracteres')
   let total=carritoData.filter(it=>it.seleccionado).reduce((s,it)=>{ let p=it.plan==='semanal'?it.precio_semanal:it.plan==='mensual'?it.precio_mensual:it.precio_anual; return s+p*it.cantidad },0)
   let r=await fetch(SERVER+'/cupon/validar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({codigo,total})})
-  let d=await r.json(); if(!d.ok) return alert(d.msg)
+  let d=await res.json(); if(!d.ok) return alert(d.msg)
   document.getElementById('infoCupon').innerText='Cupón aplicado. Descuento: $'+d.descuento+'. Total final: $'+d.total_final
 }
 async function comprarPremiumConCreditos(){
@@ -193,16 +193,6 @@ async function pagarCarritoSeleccionado(){
   if(!d.ok){ if(d.msg.includes('No tienes suficientes')){ if(confirm(d.msg+'. Quieres recargar saldo ahora?')) abrirRecarga(); return } return alert(d.msg) }
   alert(d.msg+'. Te quedan $'+d.credito_restante+' de crédito. Tu API Key ya está en Mis API Keys.'); cargarBilletera(); cargarCarrito(); verKeys(); document.getElementById('cardKeys').scrollIntoView({behavior:'smooth'})
 }
-async function verKeys(){
-  let box = document.getElementById('misKeys'); let token = localStorage.getItem('token')
-  if(!token){ box.innerHTML = '<p class="muted">Inicia sesión para ver tus Keys.</p>'; return }
-  box.innerHTML = '<p class="muted">Cargando tus Keys...</p>'
-  try{
-    let r = await fetch(SERVER + '/mis-keys', {headers:{Authorization:'Bearer '+token}})
-    let lista = await r.json()
-    if(!lista || !lista.length){ box.innerHTML = '<p class="muted">Aún no tienes Keys. Compra una API y aparece aquí al instante.</p>'; return }
-    box.innerHTML = lista.map(k=>`<div class="key-card"><b>${k.nombre}</b> <span style="color:#C4B5FD;">${k.categoria}</span> - ${k.plan} - Expira: ${k.expira}<br><code>${k.key}</code><br><button onclick="navigator.clipboard.writeText('${k.key}');alert('Key copiada')" class="btn-ghost" style="margin-top:6px;font-size:12px;">Copiar Key</button></div>`).join('')
-  }catch(e){ box.innerHTML = '<p style="color:#FCA5A5;">No se pudo conectar con el servidor.</p>' }
-}
+// NOTA: verKeys() ya NO está aquí, usa la de app.js para no duplicarla
 pintarMenu(); cargarEvento(); cargarCategorias(); cargarApis(); cargarBilletera(); cargarCarrito(); if(localStorage.getItem('token')) verKeys()
 </script></body></html>
