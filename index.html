@@ -5,25 +5,24 @@
 <main class="container">
 <div id="bannerEvento" style="display:none;" class="card"><b id="textoEvento"></b><p class="muted" id="subEvento"></p></div>
 <div id="anunciosBox"></div>
-<h1>Explorar APIs</h1>
-<input id="buscar" placeholder="Buscar API..." oninput="cargarApis()">
-<select id="filtroCat" onchange="cargarApis()"><option value="">Todas las categorías</option></select>
+<div class="page-head"><div><h1>Explorar APIs</h1><p class="muted">Descubre APIs creadas por la comunidad y por Aether Labs.</p></div></div>
+<div class="toolbar"><input id="buscar" placeholder="Buscar API..." oninput="cargarApis()"><select id="filtroCat" onchange="cargarApis()"><option value="">Todas las categorías</option></select></div>
 <div id="listaApis" class="grid" style="margin-top:14px;"></div>
 <div class="card" style="margin-top:20px;">
   <div style="display:flex; justify-content:space-between; align-items:center;"><h2 style="margin:0;">Mi Billetera</h2><button onclick="abrirRecarga()" class="btn-primary">Recargar con Yape</button></div>
   <p class="muted" style="font-size:13px;">Tus créditos son en USD. Primero recargas con Yape, y con esos créditos compras Premium y APIs. Las APIs NO se pagan con Yape directo.</p>
-  <div style="font-size:28px; font-weight:800; margin:10px 0;">$<span id="miCredito">0</span> <span style="font-size:14px; color:#94a3b8;">USD de crédito</span></div>
+  <div style="font-size:28px; font-weight:800; margin:10px 0;">$<span id="miCredito">0</span> <span style="font-size:14px; color:#C7BFE6;">USD de crédito</span></div>
   <button onclick="comprarPremiumConCreditos()" class="btn-primary">Comprar Premium con créditos - $5 / mes</button>
-  <div id="recargaBox" style="display:none; border-top:1px solid #1e293b; padding-top:14px; margin-top:14px;">
+  <div id="recargaBox" style="display:none; border-top:1px solid #3D2F66; padding-top:14px; margin-top:14px;">
     <label>Cuánto quieres recargar (USD)</label>
     <input id="montoRecarga" type="number" value="20" min="5" max="500">
     <label>Tu país</label>
     <select id="paisRecarga" onchange="actualizarMontoLocal()"><option value="PE">Perú - Soles</option><option value="CO">Colombia - Pesos</option><option value="MX">México - Pesos</option><option value="AR">Argentina - Pesos</option><option value="CL">Chile - Pesos</option><option value="US">Estados Unidos - Dólares</option><option value="ES">España - Euros</option><option value="BR">Brasil - Reales</option><option value="EC">Ecuador - Dólares</option><option value="BO">Bolivia - Bolivianos</option><option value="PY">Paraguay - Guaraníes</option><option value="UY">Uruguay - Pesos</option></select>
-    <div style="background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:12px; margin:10px 0;">Vas a pagar: <b id="montoLocalTexto">74 PEN</b><br><small class="muted">Tasa: <span id="tasaTexto">1 USD = 3.70 PEN</span></small><br><small class="muted">Te llegarán: <b id="creditoQueLlega">20 USD</b> de crédito</small></div>
+    <div class="info-box">Vas a pagar: <b id="montoLocalTexto">74 PEN</b><br><small class="muted">Tasa: <span id="tasaTexto">1 USD = 3.70 PEN</span></small><br><small class="muted">Te llegarán: <b id="creditoQueLlega">20 USD</b> de crédito</small></div>
     <button onclick="crearRecarga()" class="btn-primary full large">Crear recarga con Yape</button>
     <div id="pasoOperacion" style="display:none; margin-top:12px;"><label>Número de operación de Yape</label><input id="operacionRecarga" placeholder="Ej: 12345678"><button onclick="confirmarRecarga()" class="btn-primary full">Confirmar pago Yape</button><p class="muted" style="font-size:12px;">Paga el monto exacto a Aether Labs en Yape y pega tu número de operación. Esto es SOLO para recargar créditos.</p></div>
   </div>
-  <div style="margin-top:12px; border-top:1px solid #1e293b; padding-top:12px;"><label>Canjear código - 10 caracteres</label><input id="inputCanje" placeholder="Ej: MLjgyH5J8n" maxlength="10"><button onclick="canjearCodigo()" class="btn-ghost full">Canjear</button></div>
+  <div style="margin-top:12px; border-top:1px solid #3D2F66; padding-top:12px;"><label>Canjear código - 10 caracteres</label><input id="inputCanje" placeholder="Ej: MLjgyH5J8n" maxlength="10"><button onclick="canjearCodigo()" class="btn-ghost full">Canjear</button></div>
   <div style="margin-top:12px;"><label>Cupón de descuento - 10 caracteres</label><input id="inputCupon" placeholder="Ej: BIENVENIDO" maxlength="10"><button onclick="aplicarCupon()" class="btn-ghost full">Aplicar cupón</button><p id="infoCupon" class="muted" style="font-size:12px;"></p></div>
 </div>
 <div class="card" style="margin-top:20px;">
@@ -31,15 +30,15 @@
   <p class="muted" style="font-size:13px;">Marca los productos que quieres pagar. Se paga SOLO con créditos, no con Yape.</p>
   <div id="listaCarrito"></div>
   <div id="carritoVacio" style="display:none;"><p class="muted">Tu carrito está vacío. Agrega una API desde Explorar APIs.</p></div>
-  <div id="resumenCarrito" style="display:none; border-top:1px solid #1e293b; margin-top:14px; padding-top:14px;">
+  <div id="resumenCarrito" style="display:none; border-top:1px solid #3D2F66; margin-top:14px; padding-top:14px;">
     <div style="display:flex; justify-content:space-between;"><span>Productos seleccionados:</span><b id="cantSeleccionados">0</b></div>
-    <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:18px;"><span>Total a pagar:</span><b id="totalCarrito" style="color:#38bdf8;">$0</b></div>
+    <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:18px;"><span>Total a pagar:</span><b id="totalCarrito" style="color:#C4B5FD;">$0</b></div>
     <button onclick="pagarCarritoSeleccionado()" class="btn-primary large full" style="margin-top:12px;">Pagar con créditos</button>
   </div>
 </div>
 <div class="card" id="cardKeys" style="margin-top:20px;">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-    <h2 style="margin:0;">🔑 Mis API Keys</h2>
+    <h2 style="margin:0;">Mis API Keys</h2>
     <button onclick="verKeys()" class="btn-ghost" style="font-size:13px;">Actualizar Keys</button>
   </div>
   <p class="muted" style="font-size:13px;">Cuando compras una API con créditos, aquí aparece tu Key al instante. Sin esta Key no puedes usar la API. Cópiala y úsala con el header <code>x-api-key</code>.</p>
@@ -52,7 +51,7 @@ let carritoData=[]; let tasasGlobal={}; let recargaActualId=null
 function pintarMenu(){
   let menu = document.getElementById('menuUser'); let t = localStorage.getItem('token'); let u = localStorage.getItem('username')
   if(!t){ menu.innerHTML = `<a href="login.html" class="btn-ghost">Iniciar sesión</a> <a href="register.html" class="btn-primary">Crear cuenta</a>`; return }
-  menu.innerHTML = `Hola, @${u} <button onclick="document.getElementById('cardKeys').scrollIntoView({behavior:'smooth'});verKeys()" class="btn-ghost">🔑 Mis Keys</button> <a href="perfil.html" class="btn-ghost">Mi Perfil</a> <a href="dashboard-dev.html" class="btn-ghost">Subir API</a> <button onclick="logout()" class="btn-ghost">Salir</button>`
+  menu.innerHTML = `Hola, @${u} <button onclick="document.getElementById('cardKeys').scrollIntoView({behavior:'smooth'});verKeys()" class="btn-ghost">Mis Keys</button> <a href="perfil.html" class="btn-ghost">Mi Perfil</a> <a href="dashboard-dev.html" class="btn-ghost">Subir API</a> <button onclick="logout()" class="btn-ghost">Salir</button>`
 }
 async function cargarEvento(){
   try{
@@ -71,7 +70,37 @@ async function cargarApis(){
   let buscar=document.getElementById('buscar').value; let cat=document.getElementById('filtroCat').value
   let url=SERVER+'/apis?'+(buscar?'buscar='+buscar+'&':'')+(cat?'categoria='+cat:'')
   let r=await fetch(url); let lista=await r.json()
-  document.getElementById('listaApis').innerHTML=lista.map(a=>`<div class="card api-card"><span class="tag">${a.categoria}</span><h3>${a.nombre}</h3><p class="muted">${a.descripcion}</p><small>Por ${a.owner_username}</small><br><small>$${a.precio_semanal} semanal / $${a.precio_mensual} mensual / $${a.precio_anual} anual</small><br><select id="plan-${a.id}"><option value="semanal">Semanal $${a.precio_semanal}</option><option value="mensual">Mensual $${a.precio_mensual}</option><option value="anual">Anual $${a.precio_anual}</option></select><button onclick="agregarCarrito('${a.id}')" class="btn-primary full" style="margin-top:8px;">Agregar al carrito</button></div>`).join('')||'<p class="muted">No hay APIs.</p>'
+  document.getElementById('listaApis').innerHTML=lista.map(a=>`
+  <div class="card api-card">
+    <div class="card-head"><span class="tag">${a.categoria}</span><span class="likes-count" id="likes-${a.id}">${a.likes||0} me gusta</span></div>
+    <h3>${a.nombre}</h3>
+    <p class="desc">${a.descripcion}</p>
+    <div class="api-author">Por <a href="perfil.html?u=${a.owner_username}">@${a.owner_username}</a><span class="author-verified">${a.owner_username==='AetherLabs'?' - Cuenta oficial':''}</span></div>
+    <div class="prices">
+      <div class="price-box"><span>Semanal</span><b>$${a.precio_semanal}</b></div>
+      <div class="price-box featured"><span>Mensual</span><b>$${a.precio_mensual}</b></div>
+      <div class="price-box"><span>Anual</span><b>$${a.precio_anual}</b></div>
+    </div>
+    <div class="api-actions">
+      <button onclick="darLike('${a.id}')" class="btn-like">Me gusta</button>
+      <button onclick="seguirUsuario('${a.owner_username}')" class="btn-follow">Seguir</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px"><select id="plan-${a.id}"><option value="semanal">Semanal $${a.precio_semanal}</option><option value="mensual">Mensual $${a.precio_mensual}</option><option value="anual">Anual $${a.precio_anual}</option></select></div>
+    <button onclick="agregarCarrito('${a.id}')" class="btn-primary full" style="margin-top:10px;">Agregar al carrito</button>
+  </div>`).join('')||'<p class="muted">No hay APIs.</p>'
+}
+async function darLike(api_id){
+  let token=localStorage.getItem('token'); if(!token) return location.href='login.html'
+  let res=await fetch(SERVER+'/like',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({api_id})})
+  let d=await res.json(); if(!d.ok) return alert(d.msg)
+  let r=await fetch(SERVER+'/apis'); let apis=await r.json(); let api=apis.find(x=>x.id===api_id)
+  if(api) document.getElementById('likes-'+api_id).innerText=api.likes+' me gusta'
+}
+async function seguirUsuario(usuario){
+  let token=localStorage.getItem('token'); if(!token) return location.href='login.html'
+  if(usuario===localStorage.getItem('username')) return alert('No puedes seguirte a ti mismo')
+  let res=await fetch(SERVER+'/seguir',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({usuario})})
+  let d=await res.json(); alert(d.siguiendo ? 'Ahora sigues a @'+usuario : 'Dejaste de seguir a @'+usuario)
 }
 async function agregarCarrito(api_id){
   let token=localStorage.getItem('token'); if(!token) return location.href='login.html'
@@ -130,7 +159,7 @@ function pintarCarrito(){
   let box=document.getElementById('listaCarrito'); let vacio=document.getElementById('carritoVacio'); let resumen=document.getElementById('resumenCarrito')
   if(!carritoData.length){ box.innerHTML=''; vacio.style.display='block'; resumen.style.display='none'; return }
   vacio.style.display='none'; resumen.style.display='block'
-  box.innerHTML=carritoData.map((it,i)=>{ let precio=it.plan==='semanal'?it.precio_semanal:it.plan==='mensual'?it.precio_mensual:it.precio_anual; return `<div style="display:flex; align-items:center; gap:10px; background:#0f172a; border:1px solid #1e293b; border-radius:12px; padding:12px; margin:10px 0;"><input type="checkbox" ${it.seleccionado?'checked':''} onchange="toggleSeleccion(${i}, this.checked)" style="width:20px; height:20px; cursor:pointer;"><div style="flex:1;"><b>${it.nombre}</b><br><small class="muted">${it.plan} - $${precio} c/u</small></div><div style="display:flex; align-items:center; gap:6px;"><button onclick="cambiarCantidad(${i}, -1)" class="btn-ghost" style="padding:4px 10px;">-</button><b>${it.cantidad}</b><button onclick="cambiarCantidad(${i}, 1)" class="btn-ghost" style="padding:4px 10px;">+</button></div><b style="min-width:55px; text-align:right;">$${precio*it.cantidad}</b><button onclick="eliminarDelCarrito(${i})" class="btn-ghost" style="color:#f87171;">Eliminar</button></div>` }).join('')
+  box.innerHTML=carritoData.map((it,i)=>{ let precio=it.plan==='semanal'?it.precio_semanal:it.plan==='mensual'?it.precio_mensual:it.precio_anual; return `<div class="cart-item"><input type="checkbox" ${it.seleccionado?'checked':''} onchange="toggleSeleccion(${i}, this.checked)" style="width:20px; height:20px; cursor:pointer;"><div style="flex:1;"><b>${it.nombre}</b><br><small class="muted">${it.plan} - $${precio} c/u</small></div><div style="display:flex; align-items:center; gap:6px;"><button onclick="cambiarCantidad(${i}, -1)" class="btn-ghost" style="padding:4px 10px;">-</button><b>${it.cantidad}</b><button onclick="cambiarCantidad(${i}, 1)" class="btn-ghost" style="padding:4px 10px;">+</button></div><b style="min-width:55px; text-align:right;">$${precio*it.cantidad}</b><button onclick="eliminarDelCarrito(${i})" class="btn-ghost" style="color:#FCA5A5;">Eliminar</button></div>` }).join('')
   actualizarTotal()
 }
 function toggleSeleccion(i,valor){ carritoData[i].seleccionado=valor; pintarCarrito() }
@@ -160,7 +189,7 @@ async function pagarCarritoSeleccionado(){
   let res=await fetch(SERVER+'/billetera/comprar-carrito',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({seleccionados,cupon})})
   let d=await res.json()
   if(!d.ok){ if(d.msg.includes('No tienes suficientes')){ if(confirm(d.msg+'. Quieres recargar con Yape ahora?')) abrirRecarga(); return } return alert(d.msg) }
-  alert(d.msg+'. Te quedan $'+d.credito_restante+' de crédito. Tu API Key ya está en Mis API Keys 👇'); cargarBilletera(); cargarCarrito(); verKeys(); document.getElementById('cardKeys').scrollIntoView({behavior:'smooth'})
+  alert(d.msg+'. Te quedan $'+d.credito_restante+' de crédito. Tu API Key ya está en Mis API Keys.'); cargarBilletera(); cargarCarrito(); verKeys(); document.getElementById('cardKeys').scrollIntoView({behavior:'smooth'})
 }
 async function verKeys(){
   let box = document.getElementById('misKeys'); let token = localStorage.getItem('token')
@@ -170,8 +199,8 @@ async function verKeys(){
     let r = await fetch(SERVER + '/mis-keys', {headers:{Authorization:'Bearer '+token}})
     let lista = await r.json()
     if(!lista || !lista.length){ box.innerHTML = '<p class="muted">Aún no tienes Keys. Compra una API y aparece aquí al instante.</p>'; return }
-    box.innerHTML = lista.map(k=>`<div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;margin:10px 0;"><b>${k.nombre}</b> <span style="color:#38bdf8;">${k.categoria}</span> - ${k.plan} - Expira: ${k.expira}<br><code style="word-break:break-all;font-size:12px;color:#a5f3fc;">${k.key}</code><br><button onclick="navigator.clipboard.writeText('${k.key}');alert('Key copiada')" class="btn-ghost" style="margin-top:6px;font-size:12px;">Copiar Key</button></div>`).join('')
-  }catch(e){ box.innerHTML = '<p style="color:#f87171;">No se pudo conectar con el servidor.</p>' }
+    box.innerHTML = lista.map(k=>`<div class="key-card"><b>${k.nombre}</b> <span style="color:#C4B5FD;">${k.categoria}</span> - ${k.plan} - Expira: ${k.expira}<br><code>${k.key}</code><br><button onclick="navigator.clipboard.writeText('${k.key}');alert('Key copiada')" class="btn-ghost" style="margin-top:6px;font-size:12px;">Copiar Key</button></div>`).join('')
+  }catch(e){ box.innerHTML = '<p style="color:#FCA5A5;">No se pudo conectar con el servidor.</p>' }
 }
 pintarMenu(); cargarEvento(); cargarCategorias(); cargarApis(); cargarBilletera(); cargarCarrito(); if(localStorage.getItem('token')) verKeys()
 </script></body></html>
