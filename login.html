@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Iniciar sesión — Aether Labs</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Iniciar sesión — Aether Labs</title><link rel="icon" href="logo-icon.png"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
 <body><div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="grid-bg"></div></div>
-<header class="topbar"><a href="index.html" class="brand"><span class="brand-mark">A</span><span>AETHER <em>LABS</em></span></a><a href="register.html" class="btn-ghost">Crear cuenta</a></header>
+<header class="topbar"><a href="index.html" class="brand"><img src="logo.png" class="brand-logo" alt="Aether Labs"><span>AETHER <em>LABS</em></span></a><a href="register.html" class="btn-ghost">Crear cuenta</a></header>
 <main class="auth-wrap"><div class="auth-card">
-<h1>Bienvenido de nuevo</h1><p class="muted">Ingresa a tu cuenta para continuar.</p>
+<div class="auth-logo-wrap"><img src="logo-icon.png" class="auth-logo" alt="Aether Labs"><div class="auth-logo-text">AETHER <em>LABS</em></div></div>
+<h1>Bienvenido de nuevo</h1><p class="muted" style="text-align:center;">Ingresa a tu cuenta para continuar.</p>
 <label>Correo electrónico</label><input id="email" type="email" placeholder="tu@correo.com">
 <label>Contraseña</label><input id="password" type="password" placeholder="Tu contraseña">
-<button onclick="login()" class="btn-primary full large" id="btnLoginSubmit">Iniciar sesión</button>
+<button onclick="login()" class="btn-primary full large" id="btnLoginSubmit" style="margin-top:18px;">Iniciar sesión</button>
 <p class="auth-alt">¿No tienes cuenta? <a href="register.html">Crear cuenta gratis</a></p>
-<p class="auth-alt"><a href="index.html">← Volver al inicio</a></p>
+<p class="auth-alt"><a href="index.html">Volver al inicio</a></p>
 <p id="authError" class="error" style="display:none"></p>
 </div></main>
 <script src="app.js"></script><script>
