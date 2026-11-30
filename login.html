@@ -15,7 +15,9 @@
 async function login(){
   let btn=document.getElementById('btnLoginSubmit'); btn.innerText='Ingresando...'; btn.disabled=true
   try{
-    let res = await fetch(SERVER+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:document.getElementById('email').value,password:document.getElementById('password').value})})
+    let emailVal = document.getElementById('email').value.trim()
+    let passVal = document.getElementById('password').value
+    let res = await fetch(SERVER+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:emailVal, email:emailVal, username:emailVal, password:passVal})})
     let d = await res.json()
     if(d.ok){localStorage.setItem('token',d.token);localStorage.setItem('username',d.username);location.href='index.html'}
     else{let e=document.getElementById('authError'); e.style.display='block'; e.innerText=d.msg; btn.innerText='Iniciar sesión'; btn.disabled=false}
