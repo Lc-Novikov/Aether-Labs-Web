@@ -1,68 +1,27 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crear cuenta — Aether Labs</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
-<style>
-body{background:#0d0716}
-.auth-wrap{display:flex;justify-content:center;padding:32px 16px}
-.auth-card{width:100%;max-width:400px;background:#140a22;border:1px solid #2a1845;border-radius:20px;padding:28px 24px}
-.auth-card h1{font-size:26px;margin:0 0 4px;color:#fff}
-.auth-card .muted{color:#9b8ab8;font-size:13px;margin:0 0 8px}
-.auth-card label{display:block;font-size:12px;font-weight:600;color:#e8e0f5;margin:16px 0 8px}
-.auth-card input{width:100%;background:#1e1233;border:1px solid #2f1d4e;border-radius:12px;padding:12px 12px 12px 36px;color:#fff;font-size:14px;outline:none;box-sizing:border-box}
-.auth-card input:focus{border-color:#8b5cf6}
-.field{position:relative}
-.field span{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
-.btn-primary.full{width:100%}
-.code-input{text-align:center;letter-spacing:8px;font-size:22px!important;font-weight:800}
-</style></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Iniciar sesión — Aether Labs</title><link rel="icon" href="logo-icon.png"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
 <body><div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="grid-bg"></div></div>
-<header class="topbar"><a href="index.html" class="brand"><span class="brand-mark">A</span><span>AETHER <em>LABS</em></span></a><a href="login.html" class="btn-ghost">Iniciar sesión</a></header>
+<header class="topbar"><a href="index.html" class="brand"><img src="logo.png" class="brand-logo" alt="Aether Labs"><span>AETHER <em>LABS</em></span></a><a href="register.html" class="btn-ghost">Crear cuenta</a></header>
 <main class="auth-wrap"><div class="auth-card">
-<div id="paso1">
-<h1>Crea tu cuenta</h1><p class="muted">Verifica tu correo para activar tu cuenta.</p>
-<label>Usuario (3 a 30 letras, números o guiones bajos)</label><div class="field"><span>👤</span><input id="username" placeholder="ej: xOne" maxlength="30"></div>
-<label>Nombre</label><div class="field"><span>🪪</span><input id="nombre" placeholder="Tu nombre"></div>
-<label>Correo electrónico</label><div class="field"><span>✉️</span><input id="email" type="email" placeholder="tu@correo.com"></div>
-<label>Contraseña (12 caracteres mínimo)</label><div class="field"><span>🔒</span><input id="password" type="password" placeholder="••••••••••••"></div>
-<button onclick="enviarCodigo()" class="btn-primary full large" id="btnReg">Enviar código</button>
-<p class="auth-alt">¿Ya tienes cuenta? <a href="login.html">Iniciar sesión</a></p>
-</div>
-<div id="paso2" style="display:none">
-<h1>Verifica tu correo</h1><p class="muted">Te enviamos un código de 6 dígitos a <b id="correoMostrado" style="color:#fff"></b>. Revisa tu bandeja y spam.</p>
-<label>Código de verificación</label><div class="field"><input id="codigo" class="code-input" placeholder="123456" maxlength="6" inputmode="numeric" style="padding-left:12px"></div>
-<button onclick="verificarCodigo()" class="btn-primary full large" id="btnVer">Verificar y crear cuenta</button>
-<p class="auth-alt"><a href="#" onclick="enviarCodigo(true);return false">Reenviar código</a> • <a href="#" onclick="location.reload();return false">Cambiar datos</a></p>
-</div>
+<div class="auth-logo-wrap"><img src="logo-icon.png" class="auth-logo" alt="Aether Labs"><div class="auth-logo-text">AETHER <em>LABS</em></div></div>
+<h1>Bienvenido de nuevo</h1><p class="muted" style="text-align:center;">Ingresa a tu cuenta para continuar.</p>
+<label>Correo electrónico</label><input id="email" type="email" placeholder="tu@correo.com">
+<label>Contraseña</label><input id="password" type="password" placeholder="Tu contraseña">
+<button onclick="login()" class="btn-primary full large" id="btnLoginSubmit" style="margin-top:18px;">Iniciar sesión</button>
+<p class="auth-alt">¿No tienes cuenta? <a href="register.html">Crear cuenta gratis</a></p>
+<p class="auth-alt"><a href="index.html">Volver al inicio</a></p>
 <p id="authError" class="error" style="display:none"></p>
-<p class="auth-alt"><a href="index.html">← Volver al inicio</a></p>
 </div></main>
 <script src="app.js"></script><script>
-function showErr(m){let e=document.getElementById('authError');e.style.display='block';e.innerText=m}
-async function enviarCodigo(reenviar){
-  let username=document.getElementById('username').value.trim()
-  let nombre=document.getElementById('nombre').value.trim()
-  let email=document.getElementById('email').value.trim()
-  let password=document.getElementById('password').value
-  if(!/^[A-Za-z0-9_]{3,30}$/.test(username)) return showErr('Usuario: 3 a 30 letras, números o guiones bajos, sin espacios')
-  if(!nombre) return showErr('Pon tu nombre')
-  if(!email.includes('@')) return showErr('Correo inválido')
-  if(password.length<12) return showErr('La contraseña debe tener mínimo 12 caracteres')
-  document.getElementById('btnReg').innerText='Enviando código...'; document.getElementById('btnReg').disabled=true
+async function login(){
+  let btn=document.getElementById('btnLoginSubmit'); btn.innerText='Ingresando...'; btn.disabled=true
   try{
-    let res=await fetch(SERVER+'/register/request-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,nombre,email,password})})
-    let d=await res.json()
-    if(!d.ok){ showErr(d.msg); document.getElementById('btnReg').innerText='Enviar código'; document.getElementById('btnReg').disabled=false; return }
-    document.getElementById('paso1').style.display='none'; document.getElementById('paso2').style.display='block'; document.getElementById('correoMostrado').innerText=email
-    if(d.debug_code) showErr('⚠️ PRUEBA - Tu código es: '+d.debug_code+' (luego llegará por correo)')
-    else showErr('✅ Código enviado a tu correo')
-  }catch{ showErr('No se pudo conectar con el servidor.') }
-}
-async function verificarCodigo(){
-  let email=document.getElementById('email').value.trim()
-  let codigo=document.getElementById('codigo').value.trim()
-  if(codigo.length!==6) return showErr('Pon el código de 6 dígitos')
-  let res=await fetch(SERVER+'/register/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,codigo})})
-  let d=await res.json()
-  if(!d.ok) return showErr(d.msg)
-  alert('¡Cuenta creada! Ahora inicia sesión'); location.href='login.html'
+    let emailVal = document.getElementById('email').value.trim()
+    let passVal = document.getElementById('password').value
+    let res = await fetch(SERVER+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:emailVal, email:emailVal, username:emailVal, password:passVal})})
+    let d = await res.json()
+    if(d.ok){localStorage.setItem('token',d.token);localStorage.setItem('username',d.username);location.href='index.html'}
+    else{let e=document.getElementById('authError'); e.style.display='block'; e.innerText=d.msg; btn.innerText='Iniciar sesión'; btn.disabled=false}
+  }catch(err){let e=document.getElementById('authError'); e.style.display='block'; e.innerText='No se pudo conectar con el servidor. Intenta de nuevo.'; btn.innerText='Iniciar sesión'; btn.disabled=false}
 }
 </script></body></html>
