@@ -8,30 +8,16 @@
   <p class="muted">Esta zona es solo para Desarrolladores Premium.</p>
   <p>Con Premium puedes publicar tus APIs, ponerles precio y ganar dinero con cada venta.</p>
   <ul style="color:#C7D6F2;line-height:1.8"><li>Publica APIs ilimitadas</li><li>Recibe pagos por tus ventas</li><li>Perfil verificado en la tienda</li></ul>
-  <button onclick="abrirPagoYape('premium')" class="btn-primary large">Ser Premium — $5/mes con Yape</button>
+  <button onclick="comprarPremiumConCreditos()" class="btn-primary large">Ser Premium — $5/mes con créditos</button>
+  <p class="muted" style="font-size:12px;">Si no tienes créditos, recarga en la tienda.</p>
 </div>
 <div id="devContent" style="display:none">
   <div class="page-head"><div><h1>Panel de desarrollador</h1><p class="muted">Publica y gestiona tus APIs.</p></div><span class="pill-status"><span class="dot"></span><span id="estado">Verificando plan...</span></span></div>
+  <div class="card"><h3>Mis ganancias</h3><p class="muted">Lo que ganas cuando otros compran tus APIs.</p><div style="font-size:22px; font-weight:800;">Pendiente: $<span id="gananciaPendiente">0</span></div><button onclick="convertirGanancias()" class="btn-primary">Convertir a créditos de mi cuenta</button><button onclick="intentarRetirar()" class="btn-ghost" disabled style="opacity:0.5; cursor:not-allowed;">Retirar a cuenta bancaria - Deshabilitado</button><p class="muted" style="font-size:12px;">Retiro deshabilitado por el momento. Solo puedes convertir a créditos.</p></div>
   <div class="card"><h3>Publicar nueva API</h3><div class="form-grid"><div><label>Nombre</label><input id="nombre" placeholder="Ej: Generador de imágenes"></div><div><label>Categoría</label><select id="categoria"><option>IA</option><option>Imagenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option></select></div><div class="full"><label>Descripción</label><input id="descripcion" placeholder="Qué hace tu API"></div><div><label>Precio semanal ($)</label><input id="ps" type="number" value="1"></div><div><label>Precio mensual ($)</label><input id="pm" type="number" value="3"></div><div><label>Precio anual ($)</label><input id="pa" type="number" value="30"></div><div class="full"><label>Código o archivo .js</label><input type="file" id="archivo" accept=".js"><textarea id="codigo" rows="6" placeholder="export async function run(query, body){ return { mensaje: 'Hola desde mi API' } }"></textarea></div><button onclick="subir()" class="btn-primary large">Publicar API</button></div></div>
   <h2 class="section-title">Mis APIs</h2><div id="misApis" class="grid"></div>
 </div>
 </main>
-<div id="modalYape" class="modal" style="display:none">
-  <div class="modal-box yape-modal">
-    <button onclick="cerrarYape()" class="modal-close">×</button>
-    <div class="yape-header"><div class="yape-logo">Yape</div><h2>Pagar con Yape</h2><p class="muted">Pago seguro · Aether Labs</p></div>
-    <div class="yape-total-box"><span>Total a pagar</span><b id="yapeTotal">$0</b><small id="yapeMonto" class="muted">S/ 0.00 aprox.</small></div>
-    <div class="yape-steps-new">
-      <div class="yape-step active" id="yapePaso1"><span class="step-num">1</span><div><b>Abre tu Yape</b><p>Te abrirá la app de Yape en tu celular.</p></div></div>
-      <div class="yape-step" id="yapePaso2"><span class="step-num">2</span><div><b>Paga a <span id="yapeTitular">Aether Labs</span></b><p>Busca Aether Labs en Yape y paga el total exacto. Luego aprueba la compra en tu app.</p></div></div>
-      <div class="yape-step" id="yapePaso3"><span class="step-num">3</span><div><b>Confirma tu pago</b><p>Pega tu número de operación que te da Yape al pagar.</p></div></div>
-    </div>
-    <button onclick="abrirAppYape()" class="btn-yape large full">Abrir Yape para pagar</button>
-    <button onclick="confirmarYapePaso2()" class="btn-ghost full" style="margin-top:8px">Ya pagué en Yape, continuar</button>
-    <div style="margin-top:14px"><label>Número de operación de Yape</label><input id="yapeOperacion" placeholder="Ej: 12345678" inputmode="numeric"><button onclick="confirmarYape()" class="btn-primary full large" style="margin-top:10px">Confirmar pago</button></div>
-    <p class="muted" style="font-size:12px;text-align:center;margin-top:12px">Al pagar, Yape te pedirá aprobar la compra en tu app. Tu pago será verificado por Aether Labs.</p>
-  </div>
-</div>
 <script src="app.js"></script><script>
 let token = localStorage.getItem('token'); if(!token) location.href='login.html'
 async function cargar(){
@@ -40,20 +26,28 @@ async function cargar(){
   let perfil = await perfilRes.json()
   let esEquipo = perfil.rol==='admin' || perfil.rol==='creador'
   let esPremium = perfil.premium && new Date(perfil.premium_hasta) > new Date()
-  if(!esEquipo && !esPremium){
-    document.getElementById('paywall').style.display='block'
-    document.getElementById('devContent').style.display='none'
-    return
-  }
-  document.getElementById('paywall').style.display='none'
-  document.getElementById('devContent').style.display='block'
+  if(!esEquipo && !esPremium){ document.getElementById('paywall').style.display='block'; document.getElementById('devContent').style.display='none'; return }
+  document.getElementById('paywall').style.display='none'; document.getElementById('devContent').style.display='block'
   document.getElementById('estado').innerText = esEquipo ? 'Cuenta oficial Aether Labs' : 'Plan Premium activo'
   let res = await fetch(SERVER+'/dev/mis-apis',{headers:{'Authorization':'Bearer '+token}})
-  let d = await res.json()
-  let lista = d.misApis || []
+  let d = await res.json(); let lista = d.misApis || []
   document.getElementById('misApis').innerHTML=lista.map(a=>`<div class="card api-card"><span class="tag">${a.categoria}</span><h3>${a.nombre}</h3><p class="muted">${a.descripcion}</p><small>$${a.precio_semanal} / $${a.precio_mensual} / $${a.precio_anual} · ${a.likes} me gusta</small><br><button onclick="eliminar('${a.id}')" class="btn-ghost" style="margin-top:10px">Eliminar</button></div>`).join('')||'<p class="muted">Aún no has publicado APIs.</p>'
+  cargarGanancias()
 }
 async function subir(){ let form = new FormData(); form.append('nombre',document.getElementById('nombre').value); form.append('descripcion',document.getElementById('descripcion').value); form.append('categoria',document.getElementById('categoria').value); form.append('precio_semanal',document.getElementById('ps').value||1); form.append('precio_mensual',document.getElementById('pm').value||3); form.append('precio_anual',document.getElementById('pa').value||30); form.append('codigo',document.getElementById('codigo').value); let f=document.getElementById('archivo').files[0]; if(f) form.append('archivo',f); let res = await fetch(SERVER+'/dev/subir-api',{method:'POST',headers:{'Authorization':'Bearer '+token},body:form}); let d=await res.json(); alert(d.msg||d.error); if(d.ok) cargar() }
 async function eliminar(id){ if(!confirm('¿Eliminar esta API?')) return; await fetch(SERVER+'/dev/eliminar-api',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({id})}); cargar() }
+async function cargarGanancias(){
+  let r = await fetch(SERVER + '/mis-ganancias', {headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
+  let d = await r.json(); if(d.ok) document.getElementById('gananciaPendiente').innerText = d.totalPendiente
+}
+async function convertirGanancias(){
+  let r = await fetch(SERVER + '/ganancias/convertir', {method:'POST', headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
+  let d = await r.json(); alert(d.msg); if(d.ok) cargarGanancias()
+}
+function intentarRetirar(){ alert('Retiro a cuenta bancaria deshabilitado por el momento. Solo puedes convertir a créditos.') }
+async function comprarPremiumConCreditos(){
+  let res = await fetch(SERVER + '/billetera/comprar-premium', {method:'POST', headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
+  let d = await res.json(); alert(d.msg); if(d.ok) cargar()
+}
 cargar()
 </script></body></html>
