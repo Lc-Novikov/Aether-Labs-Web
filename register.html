@@ -1,15 +1,26 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Registro - Aether Labs</title><link rel="stylesheet" href="style.css"></head>
-<body><div class="bg-glow"></div><div class="auth-box fade-in">
-<div class="logo center">✦ <span>AETHER</span> LABS</div>
-<h2>Crea tu cuenta</h2><p class="muted">Únete a Aether Labs</p>
-<input id="username" placeholder="Nombre de usuario"><input id="email" placeholder="Correo"><input id="password" type="password" placeholder="Contraseña (mín 6)"><input id="confirmPassword" type="password" placeholder="Confirmar contraseña">
-<button onclick="registrar()" class="btn-primary full">Crear cuenta 🚀</button>
-<p>¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p><p><a href="index.html">← Volver</a></p></div>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crear cuenta — Aether Labs</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<body><div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="grid-bg"></div></div>
+<header class="topbar"><a href="index.html" class="brand"><span class="brand-mark">A</span><span>AETHER <em>LABS</em></span></a><a href="login.html" class="btn-ghost">Iniciar sesión</a></header>
+<main class="auth-wrap"><div class="auth-card">
+<h1>Crea tu cuenta</h1><p class="muted">Únete a la comunidad de Aether Labs.</p>
+<label>Nombre de usuario</label><input id="username" placeholder="Ej: alex_dev">
+<label>Correo electrónico</label><input id="email" type="email" placeholder="tu@correo.com">
+<label>Contraseña</label><input id="password" type="password" placeholder="Mínimo 6 caracteres">
+<label>Confirmar contraseña</label><input id="confirmPassword" type="password" placeholder="Repite tu contraseña">
+<button onclick="registrar()" class="btn-primary full large" id="btnReg">Crear cuenta</button>
+<p class="auth-alt">¿Ya tienes cuenta? <a href="login.html">Iniciar sesión</a></p>
+<p class="auth-alt"><a href="index.html">← Volver al inicio</a></p>
+<p id="authError" class="error" style="display:none"></p>
+</div></main>
 <script src="app.js"></script><script>
 async function registrar(){
-  let res = await fetch(SERVER+'/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('username').value,email:document.getElementById('email').value,password:document.getElementById('password').value,confirmPassword:document.getElementById('confirmPassword').value})})
-  let d = await res.json()
-  if(d.ok){localStorage.setItem('token',d.token);localStorage.setItem('username',d.username);location.href='index.html'}else alert(d.msg)
+  let btn=document.getElementById('btnReg'); btn.innerText='Creando cuenta...'; btn.disabled=true
+  try{
+    let res = await fetch(SERVER+'/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('username').value,email:document.getElementById('email').value,password:document.getElementById('password').value,confirmPassword:document.getElementById('confirmPassword').value})})
+    let d = await res.json()
+    if(d.ok){localStorage.setItem('token',d.token);localStorage.setItem('username',d.username);location.href='index.html'}
+    else{let e=document.getElementById('authError'); e.style.display='block'; e.innerText=d.msg; btn.innerText='Crear cuenta'; btn.disabled=false}
+  }catch(err){let e=document.getElementById('authError'); e.style.display='block'; e.innerText='No se pudo conectar con el servidor.'; btn.innerText='Crear cuenta'; btn.disabled=false}
 }
 </script></body></html>
