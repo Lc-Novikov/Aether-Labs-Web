@@ -1,83 +1,141 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aether Labs — Marketplace de APIs</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
-<body>
-<div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="grid-bg"></div></div>
-<header class="topbar"><a href="index.html" class="brand"><span class="brand-mark">A</span><span>AETHER <em>LABS</em></span></a>
-<nav id="nav"><span id="userInfo"></span><a href="login.html" id="btnLogin" class="btn-ghost">Iniciar sesión</a><a href="register.html" id="btnRegister" class="btn-primary">Crear cuenta</a><a href="perfil.html" id="btnPerfil" style="display:none" class="btn-ghost">Mi perfil</a><a href="dashboard-dev.html" id="btnDev" style="display:none" class="btn-ghost">Panel Dev</a><button onclick="logout()" id="btnLogout" style="display:none" class="btn-ghost">Salir</button></nav></header>
-<section class="hero">
-  <span class="pill-status"><span class="dot"></span> Servidor activo · Plataforma en línea</span>
-  <h1>El marketplace de APIs<br><span>para crear productos reales.</span></h1>
-  <p>Compra APIs listas para usar, o publica las tuyas y genera ingresos. Infraestructura, pagos y claves en un solo lugar.</p>
-  <div class="hero-actions"><a href="#explorar" class="btn-primary large">Explorar APIs</a><button onclick="irPremium()" class="btn-ghost large">Ser Desarrollador Premium — $5/mes</button></div>
-  <div class="trust"><span>Pagos seguros</span><i></i><span>Claves instantáneas</span><i></i><span>Soporte 24/7</span></div>
-</section>
-<section class="features">
-  <div class="feature"><b>01</b><h3>Compra en segundos</h3><p>Elige un plan semanal, mensual o anual y recibe tu clave al instante.</p></div>
-  <div class="feature"><b>02</b><h3>Publica tus APIs</h3><p>Sube tu código, ponle precio y véndelo a toda la comunidad.</p></div>
-  <div class="feature"><b>03</b><h3>Escala sin límites</h3><p>Categorías organizadas, perfiles verificados y analítica de uso.</p></div>
-</section>
-<section class="container" style="padding-top:0;padding-bottom:0">
-  <div class="section-head"><div><h2>Anuncios oficiales</h2><p>Actualizaciones y avisos de Aether Labs.</p></div><a href="perfil.html?u=AetherLabs" class="btn-ghost">Ver perfil oficial</a></div>
-  <div id="anuncios" class="grid" style="margin-top:18px"></div>
-</section>
-<div id="publicarAnuncioBox" class="container" style="display:none;padding-top:0">
-  <div class="card">
-    <h3>Publicar anuncio oficial</h3>
-    <div class="form-grid">
-      <div><label>Título</label><input id="anuncioTitulo" placeholder="Ej: Nueva API de IA disponible"></div>
-      <div><label>Tipo</label><select id="anuncioTipo"><option value="aviso">Aviso</option><option value="actualizacion">Actualización</option><option value="nueva_api">Nueva API</option><option value="oferta">Oferta</option></select></div>
-      <div class="full"><label>Mensaje</label><textarea id="anuncioMensaje" rows="3" placeholder="Escribe el anuncio para todos los usuarios..."></textarea></div>
-      <button onclick="publicarAnuncio()" class="btn-primary">Publicar anuncio</button>
-    </div>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aether Labs - Tienda de APIs</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<body><div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="grid-bg"></div></div>
+<header class="topbar"><a href="index.html" class="brand"><span class="brand-mark">A</span><span>AETHER <em>LABS</em></span></a><div id="menuUser"></div></header>
+<main class="container">
+<div id="bannerEvento" style="display:none;" class="card"><b id="textoEvento"></b><p class="muted" id="subEvento"></p></div>
+<div id="anunciosBox"></div>
+<h1>Explorar APIs</h1>
+<input id="buscar" placeholder="Buscar API..." oninput="cargarApis()">
+<select id="filtroCat" onchange="cargarApis()"><option value="">Todas las categorías</option><option>IA</option><option>Imagenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option></select>
+<div id="listaApis" class="grid" style="margin-top:14px;"></div>
+
+<div class="card" style="margin-top:20px;">
+  <div style="display:flex; justify-content:space-between; align-items:center;"><h2 style="margin:0;">Mi Billetera</h2><button onclick="abrirRecarga()" class="btn-primary">Recargar</button></div>
+  <p class="muted" style="font-size:13px;">Tus créditos son en USD. Con ellos compras Premium y APIs sin pagar por cada producto.</p>
+  <div style="font-size:28px; font-weight:800; margin:10px 0;">$<span id="miCredito">0</span> <span style="font-size:14px; color:#94a3b8;">USD de crédito</span></div>
+  <button onclick="comprarPremiumConCreditos()" class="btn-primary">Comprar Premium con créditos - $5 / mes</button>
+  <div id="recargaBox" style="display:none; border-top:1px solid #1e293b; padding-top:14px; margin-top:14px;">
+    <label>Cuánto quieres recargar (USD)</label>
+    <input id="montoRecarga" type="number" value="20" min="5" max="500">
+    <label>Tu país</label>
+    <select id="paisRecarga" onchange="actualizarMontoLocal()"><option value="PE">Perú - Soles</option><option value="CO">Colombia - Pesos</option><option value="MX">México - Pesos</option><option value="AR">Argentina - Pesos</option><option value="CL">Chile - Pesos</option><option value="US">Estados Unidos - Dólares</option><option value="ES">España - Euros</option><option value="BR">Brasil - Reales</option><option value="EC">Ecuador - Dólares</option><option value="BO">Bolivia - Bolivianos</option><option value="PY">Paraguay - Guaraníes</option><option value="UY">Uruguay - Pesos</option></select>
+    <div style="background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:12px; margin:10px 0;">Vas a pagar: <b id="montoLocalTexto">74 PEN</b><br><small class="muted">Tasa: <span id="tasaTexto">1 USD = 3.70 PEN</span></small><br><small class="muted">Te llegarán: <b id="creditoQueLlega">20 USD</b> de crédito</small></div>
+    <button onclick="crearRecarga()" class="btn-primary full large">Crear recarga</button>
+    <div id="pasoOperacion" style="display:none; margin-top:12px;"><label>Número de operación de Yape</label><input id="operacionRecarga" placeholder="Ej: 12345678"><button onclick="confirmarRecarga()" class="btn-primary full">Confirmar pago</button><p class="muted" style="font-size:12px;">Paga el monto exacto a Aether Labs en Yape y pega tu número de operación.</p></div>
+  </div>
+  <div style="margin-top:12px; border-top:1px solid #1e293b; padding-top:12px;"><label>Canjear código</label><input id="inputCanje" placeholder="Código de 6 dígitos" maxlength="6"><button onclick="canjearCodigo()" class="btn-ghost full">Canjear</button></div>
+  <div style="margin-top:12px;"><label>Cupón de descuento</label><input id="inputCupon" placeholder="Ej: BIENVENIDO"><button onclick="aplicarCupon()" class="btn-ghost full">Aplicar cupón</button><p id="infoCupon" class="muted" style="font-size:12px;"></p></div>
+</div>
+
+<div class="card" style="margin-top:20px;">
+  <div style="display:flex; justify-content:space-between; align-items:center;"><h2 style="margin:0;">Carrito</h2><button onclick="vaciarCarrito()" class="btn-ghost" style="font-size:13px;">Vaciar todo</button></div>
+  <p class="muted" style="font-size:13px;">Marca los productos que quieres pagar. El total es solo de los marcados.</p>
+  <div id="listaCarrito"></div>
+  <div id="carritoVacio" style="display:none;"><p class="muted">Tu carrito está vacío. Agrega una API desde Explorar APIs.</p></div>
+  <div id="resumenCarrito" style="display:none; border-top:1px solid #1e293b; margin-top:14px; padding-top:14px;">
+    <div style="display:flex; justify-content:space-between;"><span>Productos seleccionados:</span><b id="cantSeleccionados">0</b></div>
+    <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:18px;"><span>Total a pagar:</span><b id="totalCarrito" style="color:#38bdf8;">$0</b></div>
+    <button onclick="pagarCarritoSeleccionado()" class="btn-primary large full" style="margin-top:12px;">Pagar con créditos</button>
   </div>
 </div>
-<main class="container" id="explorar">
-  <div class="section-head"><div><h2>Explorar APIs</h2><p>Encuentra la API que tu proyecto necesita.</p></div></div>
-  <div class="toolbar">
-    <select id="categoria" onchange="cargar()"><option value="">Todas las categorías</option><option>IA</option><option>Imagenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option></select>
-    <input id="buscar" placeholder="Buscar por nombre..." oninput="cargar()">
-    <button onclick="verCarrito()" class="btn-primary">Carrito (<span id="cartCount">0</span>)</button>
-  </div>
-  <div id="lista" class="grid"></div>
-  <h2 class="section-title">Carrito</h2><div id="carrito" class="card"><p class="muted">Tu carrito está vacío</p></div>
-  <h2 class="section-title">Mis claves de acceso</h2><button onclick="verKeys()" class="btn-primary">Ver mis claves</button><div id="keys" class="grid" style="margin-top:16px"></div>
 </main>
-<footer><div><b>AETHER LABS</b><p>Marketplace de APIs para desarrolladores.</p></div><div class="footer-links"><a href="login.html">Iniciar sesión</a><a href="register.html">Crear cuenta</a><a href="dashboard-dev.html">Panel Dev</a></div><span>© 2026 Aether Labs. Todos los derechos reservados.</span></footer>
-<div id="modalYape" class="modal" style="display:none">
-  <div class="modal-box yape-modal">
-    <button onclick="cerrarYape()" class="modal-close">×</button>
-    <div class="yape-header">
-      <div class="yape-logo">Yape</div>
-      <h2>Pagar con Yape</h2>
-      <p class="muted">Pago seguro · Aether Labs</p>
-    </div>
-    <div class="yape-total-box">
-      <span>Total a pagar</span>
-      <b id="yapeTotal">$0</b>
-      <small id="yapeMonto" class="muted">S/ 0.00 aprox.</small>
-    </div>
-    <div class="yape-steps-new">
-      <div class="yape-step active" id="yapePaso1">
-        <span class="step-num">1</span>
-        <div><b>Abre tu Yape</b><p>Te abrirá la app de Yape en tu celular.</p></div>
-      </div>
-      <div class="yape-step" id="yapePaso2">
-        <span class="step-num">2</span>
-        <div><b>Paga a <span id="yapeTitular">Aether Labs</span></b><p>Busca Aether Labs en Yape y paga el total exacto. Luego aprueba la compra en tu app.</p></div>
-      </div>
-      <div class="yape-step" id="yapePaso3">
-        <span class="step-num">3</span>
-        <div><b>Confirma tu pago</b><p>Pega tu número de operación que te da Yape al pagar.</p></div>
-      </div>
-    </div>
-    <button onclick="abrirAppYape()" class="btn-yape large full">Abrir Yape para pagar</button>
-    <button onclick="confirmarYapePaso2()" class="btn-ghost full" style="margin-top:8px">Ya pagué en Yape, continuar</button>
-    <div style="margin-top:14px">
-      <label>Número de operación de Yape</label>
-      <input id="yapeOperacion" placeholder="Ej: 12345678" inputmode="numeric">
-      <button onclick="confirmarYape()" class="btn-primary full large" style="margin-top:10px">Confirmar pago</button>
-    </div>
-    <p class="muted" style="font-size:12px;text-align:center;margin-top:12px">Al pagar, Yape te pedirá aprobar la compra en tu app. Tu pago será verificado por Aether Labs y tus claves se entregarán al confirmarse.</p>
-  </div>
-</div>
-<script src="app.js"></script></body></html>
+<script src="app.js"></script>
+<script>
+let carritoData=[]; let tasasGlobal={}; let recargaActualId=null
+async function cargarEvento(){
+  let r=await fetch(SERVER+'/evento-activo'); let e=await r.json()
+  if(e && e.nombre){ document.getElementById('bannerEvento').style.display='block'; document.getElementById('textoEvento').innerText=e.nombre+' - '+e.descuento+'% de descuento en todo'; document.getElementById('subEvento').innerText='Del '+e.inicio+' al '+e.fin }
+}
+async function cargarApis(){
+  let buscar=document.getElementById('buscar').value; let cat=document.getElementById('filtroCat').value
+  let url=SERVER+'/apis?'+(buscar?'buscar='+buscar+'&':'')+(cat?'categoria='+cat:'')
+  let r=await fetch(url); let lista=await r.json()
+  document.getElementById('listaApis').innerHTML=lista.map(a=>`<div class="card api-card"><span class="tag">${a.categoria}</span><h3>${a.nombre}</h3><p class="muted">${a.descripcion}</p><small>Por ${a.owner_username}</small><br><small>$${a.precio_semanal} semanal / $${a.precio_mensual} mensual / $${a.precio_anual} anual</small><br><select id="plan-${a.id}"><option value="semanal">Semanal $${a.precio_semanal}</option><option value="mensual">Mensual $${a.precio_mensual}</option><option value="anual">Anual $${a.precio_anual}</option></select><button onclick="agregarCarrito('${a.id}')" class="btn-primary full" style="margin-top:8px;">Agregar al carrito</button></div>`).join('')||'<p class="muted">No hay APIs.</p>'
+}
+async function agregarCarrito(api_id){
+  let token=localStorage.getItem('token'); if(!token) return location.href='login.html'
+  let plan=document.getElementById('plan-'+api_id).value
+  await fetch(SERVER+'/carrito/add',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({api_id,plan})})
+  cargarCarrito(); alert('Agregado al carrito')
+}
+async function cargarBilletera(){
+  let token=localStorage.getItem('token'); if(!token) return
+  let r1=await fetch(SERVER+'/billetera',{headers:{Authorization:'Bearer '+token}}); let d1=await r1.json(); if(d1.ok) document.getElementById('miCredito').innerText=d1.credito
+  let r2=await fetch(SERVER+'/tasas'); tasasGlobal=await r2.json(); actualizarMontoLocal()
+}
+function abrirRecarga(){ let b=document.getElementById('recargaBox'); b.style.display=b.style.display==='none'?'block':'none' }
+function actualizarMontoLocal(){
+  let monto=parseFloat(document.getElementById('montoRecarga').value)||0; let pais=document.getElementById('paisRecarga').value; let info=tasasGlobal[pais]; if(!info) return
+  let local=Math.round(monto*info.tasa*100)/100
+  document.getElementById('montoLocalTexto').innerText=local+' '+info.moneda
+  document.getElementById('tasaTexto').innerText='1 USD = '+info.tasa+' '+info.moneda
+  document.getElementById('creditoQueLlega').innerText=monto+' USD'
+}
+async function crearRecarga(){
+  let monto=document.getElementById('montoRecarga').value; let pais=document.getElementById('paisRecarga').value
+  let res=await fetch(SERVER+'/billetera/recargar/crear',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({monto_usd:monto,pais})})
+  let d=await res.json(); if(!d.ok) return alert(d.msg)
+  recargaActualId=d.recarga_id; document.getElementById('pasoOperacion').style.display='block'; alert('Recarga creada. Paga '+d.monto_local+' '+d.moneda+' a '+d.titular+' en Yape')
+}
+async function confirmarRecarga(){
+  let operacion=document.getElementById('operacionRecarga').value
+  let res=await fetch(SERVER+'/billetera/recargar/confirmar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({recarga_id:recargaActualId,operacion})})
+  let d=await res.json(); alert(d.msg); if(d.ok) document.getElementById('pasoOperacion').style.display='none'
+}
+async function canjearCodigo(){
+  let r=await fetch(SERVER+'/canjear',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({codigo:document.getElementById('inputCanje').value})})
+  let d=await r.json(); alert(d.msg); if(d.ok) cargarBilletera()
+}
+async function aplicarCupon(){
+  let total=carritoData.filter(it=>it.seleccionado).reduce((s,it)=>{ let p=it.plan==='semanal'?it.precio_semanal:it.plan==='mensual'?it.precio_mensual:it.precio_anual; return s+p*it.cantidad },0)
+  let r=await fetch(SERVER+'/cupon/validar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({codigo:document.getElementById('inputCupon').value,total})})
+  let d=await r.json(); if(!d.ok) return alert(d.msg)
+  document.getElementById('infoCupon').innerText='Cupón aplicado. Descuento: $'+d.descuento+'. Total final: $'+d.total_final
+}
+async function comprarPremiumConCreditos(){
+  let res=await fetch(SERVER+'/billetera/comprar-premium',{method:'POST',headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
+  let d=await res.json(); alert(d.msg); if(d.ok) cargarBilletera()
+}
+async function cargarCarrito(){
+  let token=localStorage.getItem('token'); if(!token) return
+  let res=await fetch(SERVER+'/carrito',{headers:{Authorization:'Bearer '+token}}); carritoData=await res.json()
+  carritoData=carritoData.map(it=>({...it,seleccionado:true,cantidad:it.cantidad||1})); pintarCarrito()
+}
+function pintarCarrito(){
+  let box=document.getElementById('listaCarrito'); let vacio=document.getElementById('carritoVacio'); let resumen=document.getElementById('resumenCarrito')
+  if(!carritoData.length){ box.innerHTML=''; vacio.style.display='block'; resumen.style.display='none'; return }
+  vacio.style.display='none'; resumen.style.display='block'
+  box.innerHTML=carritoData.map((it,i)=>{ let precio=it.plan==='semanal'?it.precio_semanal:it.plan==='mensual'?it.precio_mensual:it.precio_anual; return `<div style="display:flex; align-items:center; gap:10px; background:#0f172a; border:1px solid #1e293b; border-radius:12px; padding:12px; margin:10px 0;"><input type="checkbox" ${it.seleccionado?'checked':''} onchange="toggleSeleccion(${i}, this.checked)" style="width:20px; height:20px; cursor:pointer;"><div style="flex:1;"><b>${it.nombre}</b><br><small class="muted">${it.plan} - $${precio} c/u</small></div><div style="display:flex; align-items:center; gap:6px;"><button onclick="cambiarCantidad(${i}, -1)" class="btn-ghost" style="padding:4px 10px;">-</button><b>${it.cantidad}</b><button onclick="cambiarCantidad(${i}, 1)" class="btn-ghost" style="padding:4px 10px;">+</button></div><b style="min-width:55px; text-align:right;">$${precio*it.cantidad}</b><button onclick="eliminarDelCarrito(${i})" class="btn-ghost" style="color:#f87171;">Eliminar</button></div>` }).join('')
+  actualizarTotal()
+}
+function toggleSeleccion(i,valor){ carritoData[i].seleccionado=valor; pintarCarrito() }
+function cambiarCantidad(i,delta){ let n=carritoData[i].cantidad+delta; if(n<1) n=1; if(n>10) n=10; carritoData[i].cantidad=n; pintarCarrito() }
+function actualizarTotal(){
+  let sel=carritoData.filter(it=>it.seleccionado); let total=0
+  sel.forEach(it=>{ let precio=it.plan==='semanal'?it.precio_semanal:it.plan==='mensual'?it.precio_mensual:it.precio_anual; total+=precio*it.cantidad })
+  document.getElementById('cantSeleccionados').innerText=sel.length+' producto(s)'
+  document.getElementById('totalCarrito').innerText='$'+total
+}
+async function eliminarDelCarrito(i){
+  if(!confirm('Eliminar '+carritoData[i].nombre+' del carrito?')) return
+  let it=carritoData[i]
+  await fetch(SERVER+'/carrito/eliminar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({api_id:it.api_id,plan:it.plan})})
+  carritoData.splice(i,1); pintarCarrito()
+}
+async function vaciarCarrito(){
+  if(!confirm('Vaciar todo el carrito?')) return
+  await fetch(SERVER+'/carrito/vaciar',{method:'POST',headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
+  carritoData=[]; pintarCarrito()
+}
+async function pagarCarritoSeleccionado(){
+  let sel=carritoData.filter(it=>it.seleccionado); if(!sel.length) return alert('Marca al menos 1 producto para pagar')
+  let seleccionados=sel.map(it=>({api_id:it.api_id,plan:it.plan,cantidad:it.cantidad}))
+  let cupon=document.getElementById('inputCupon').value
+  let res=await fetch(SERVER+'/billetera/comprar-carrito',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({seleccionados,cupon})})
+  let d=await res.json()
+  if(!d.ok){ if(d.msg.includes('No tienes suficientes')){ if(confirm(d.msg+'. Quieres recargar ahora?')) abrirRecarga(); return } return alert(d.msg) }
+  alert(d.msg+'. Te quedan $'+d.credito_restante+' de crédito'); cargarBilletera(); cargarCarrito()
+}
+cargarEvento(); cargarApis(); cargarBilletera(); cargarCarrito()
+</script></body></html>
