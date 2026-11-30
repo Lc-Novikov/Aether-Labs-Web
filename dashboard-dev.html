@@ -19,7 +19,7 @@
 </div>
 </main>
 <script src="app.js"></script><script>
-let token = localStorage.getItem('token'); if(!token) location.href='login.html'
+if(!token) location.href='login.html'
 async function cargar(){
   let username = localStorage.getItem('username')
   let perfilRes = await fetch(SERVER+'/perfil/'+username)
@@ -37,16 +37,16 @@ async function cargar(){
 async function subir(){ let form = new FormData(); form.append('nombre',document.getElementById('nombre').value); form.append('descripcion',document.getElementById('descripcion').value); form.append('categoria',document.getElementById('categoria').value); form.append('precio_semanal',document.getElementById('ps').value||1); form.append('precio_mensual',document.getElementById('pm').value||3); form.append('precio_anual',document.getElementById('pa').value||30); form.append('codigo',document.getElementById('codigo').value); let f=document.getElementById('archivo').files[0]; if(f) form.append('archivo',f); let res = await fetch(SERVER+'/dev/subir-api',{method:'POST',headers:{'Authorization':'Bearer '+token},body:form}); let d=await res.json(); alert(d.msg||d.error); if(d.ok) cargar() }
 async function eliminar(id){ if(!confirm('¿Eliminar esta API?')) return; await fetch(SERVER+'/dev/eliminar-api',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({id})}); cargar() }
 async function cargarGanancias(){
-  let r = await fetch(SERVER + '/mis-ganancias', {headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
+  let r = await fetch(SERVER + '/mis-ganancias', {headers:{Authorization:'Bearer '+token}})
   let d = await r.json(); if(d.ok) document.getElementById('gananciaPendiente').innerText = d.totalPendiente
 }
 async function convertirGanancias(){
-  let r = await fetch(SERVER + '/ganancias/convertir', {method:'POST', headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
+  let r = await fetch(SERVER + '/ganancias/convertir', {method:'POST', headers:{Authorization:'Bearer '+token}})
   let d = await r.json(); alert(d.msg); if(d.ok) cargarGanancias()
 }
 function intentarRetirar(){ alert('Retiro a cuenta bancaria deshabilitado por el momento. Solo puedes convertir a créditos.') }
 async function comprarPremiumConCreditos(){
-  let res = await fetch(SERVER + '/billetera/comprar-premium', {method:'POST', headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
+  let res = await fetch(SERVER + '/billetera/comprar-premium', {method:'POST', headers:{Authorization:'Bearer '+token}})
   let d = await res.json(); alert(d.msg); if(d.ok) cargar()
 }
 cargar()
