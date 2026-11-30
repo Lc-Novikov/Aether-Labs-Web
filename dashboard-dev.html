@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Panel Dev — Aether Labs</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
 <body><div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="grid-bg"></div></div>
-<header class="topbar"><a href="index.html" class="brand"><span class="brand-mark">A</span><span>AETHER <em>LABS</em></span></a><a href="index.html" class="btn-ghost">Volver a la tienda</a></header>
+<header class="topbar"><a href="index.html" class="brand"><img src="logo-icon.png" class="brand-logo" alt="Aether Labs"><span>AETHER <em>LABS</em></span></a><a href="index.html" class="btn-ghost">Volver a la tienda</a></header>
 <main class="container">
 <div id="loadingBox" class="card"><h1>Panel de desarrollador</h1><p class="muted" id="loadingText">Verificando tu cuenta...</p></div>
 <div id="debugBox" class="card" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;"></div>
@@ -15,13 +15,13 @@
 </div>
 <div id="devContent" style="display:none">
   <div class="page-head"><div><h1>Panel de desarrollador</h1><p class="muted">Publica y gestiona tus APIs.</p></div><span class="pill-status"><span class="dot"></span><span id="estado">Verificando plan...</span></span></div>
-  <div class="card"><h3>Mis ganancias</h3><p class="muted">Lo que ganas cuando otros compran tus APIs.</p><div style="font-size:22px; font-weight:800;">Pendiente: $<span id="gananciaPendiente">0</span></div><button onclick="convertirGanancias()" class="btn-primary">Convertir a créditos de mi cuenta</button><button onclick="intentarRetirar()" class="btn-ghost" disabled style="opacity:0.5; cursor:not-allowed;">Retirar a cuenta bancaria - Deshabilitado</button><p class="muted" style="font-size:12px;">Retiro deshabilitado por el momento. Solo puedes convertir a créditos.</p></div>
+  <div id="cajaGanancias" class="card"><h3>Mis ganancias</h3><p class="muted">Lo que ganas cuando otros compran tus APIs.</p><div style="font-size:22px; font-weight:800;">Pendiente: $<span id="gananciaPendiente">0</span></div><button onclick="convertirGanancias()" class="btn-primary">Convertir a créditos de mi cuenta</button><button onclick="intentarRetirar()" class="btn-ghost" disabled style="opacity:0.5; cursor:not-allowed;">Retirar a cuenta bancaria - Deshabilitado</button><p class="muted" style="font-size:12px;">Retiro deshabilitado por el momento. Solo puedes convertir a créditos.</p></div>
+  <div id="cajaCreador" class="card" style="display:none;"><h3>Cuenta Creador - Aether Labs</h3><p class="muted">Tus APIs son oficiales. No usas el sistema de ganancias pendientes.</p><div style="font-size:15px; line-height:1.6;">Tu ganancia real es cuando un usuario <b>recarga saldo</b> para comprar tus APIs. Esos créditos ya son de la plataforma, no necesitan convertirse.</div></div>
   <div class="card"><h3>Publicar nueva API</h3><div class="form-grid"><div><label>Nombre</label><input id="nombre" placeholder="Ej: Generador de imágenes"></div><div><label>Categoría</label><select id="categoria"><option>IA</option><option>Imagenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option><option>Descargas</option></select></div><div class="full"><label>Descripción</label><input id="descripcion" placeholder="Qué hace tu API"></div><div><label>Precio semanal ($)</label><input id="ps" type="number" value="1"></div><div><label>Precio mensual ($)</label><input id="pm" type="number" value="3"></div><div><label>Precio anual ($)</label><input id="pa" type="number" value="30"></div><div class="full"><label>Código o archivo .js</label><input type="file" id="archivo" accept=".js"><textarea id="codigo" rows="6" placeholder="export async function run(query, body){ return { mensaje: 'Hola desde mi API' } }"></textarea></div><button onclick="subir()" class="btn-primary large">Publicar API</button></div></div>
   <h2 class="section-title">Mis APIs</h2><div id="misApis" class="grid"></div>
 </div>
 </main>
 <script src="app.js"></script><script>
-// FIX: NO declaramos "let token" porque app.js ya lo tiene. Usamos otro nombre.
 const devToken = localStorage.getItem('token')
 if(!devToken) location.href='login.html'
 async function cargar(){
@@ -37,10 +37,18 @@ async function cargar(){
     if(!esEquipo && !esPremium){ document.getElementById('paywall').style.display='block'; document.getElementById('devContent').style.display='none'; return }
     document.getElementById('paywall').style.display='none'; document.getElementById('devContent').style.display='block'
     document.getElementById('estado').innerText = esEquipo ? 'Cuenta oficial Aether Labs' : 'Plan Premium activo'
+    let esCreador = username && username.toLowerCase() === 'aetherlabs'
+    if(esCreador){
+      document.getElementById('cajaGanancias').style.display='none'
+      document.getElementById('cajaCreador').style.display='block'
+    } else {
+      document.getElementById('cajaGanancias').style.display='block'
+      document.getElementById('cajaCreador').style.display='none'
+      cargarGanancias()
+    }
     let res = await fetch(SERVER+'/dev/mis-apis',{headers:{'Authorization':'Bearer '+devToken}})
     let d = await res.json(); let lista = d.misApis || []
     document.getElementById('misApis').innerHTML=lista.map(a=>`<div class="card api-card"><span class="tag">${a.categoria}</span><h3>${a.nombre}</h3><p class="muted">${a.descripcion}</p><small>$${a.precio_semanal} / $${a.precio_mensual} / $${a.precio_anual} · ${a.likes} me gusta</small><br><button onclick="eliminar('${a.id}')" class="btn-ghost" style="margin-top:10px">Eliminar</button></div>`).join('')||'<p class="muted">Aún no has publicado APIs.</p>'
-    cargarGanancias()
   }catch(e){ document.getElementById('loadingBox').style.display='none'; let b=document.getElementById('debugBox'); b.style.display='block'; b.innerHTML='<b>Error:</b> '+e.message }
 }
 async function subir(){ let form = new FormData(); form.append('nombre',document.getElementById('nombre').value); form.append('descripcion',document.getElementById('descripcion').value); form.append('categoria',document.getElementById('categoria').value); form.append('precio_semanal',document.getElementById('ps').value||1); form.append('precio_mensual',document.getElementById('pm').value||3); form.append('precio_anual',document.getElementById('pa').value||30); form.append('codigo',document.getElementById('codigo').value); let f=document.getElementById('archivo').files[0]; if(f) form.append('archivo',f); let res = await fetch(SERVER+'/dev/subir-api',{method:'POST',headers:{'Authorization':'Bearer '+devToken},body:form}); let d=await res.json(); alert(d.msg||d.error); if(d.ok) cargar() }
