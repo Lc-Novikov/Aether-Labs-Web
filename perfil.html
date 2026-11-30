@@ -11,6 +11,14 @@
   <a href="dashboard-dev.html" class="btn-ghost">Subir API</a>
 </div>
 <div class="card"><h3>Editar perfil</h3><div id="editBox" style="display:none" class="form-grid"><div><label>Nombre de usuario</label><input id="editUsername" readonly style="opacity:0.6;"><small class="muted">El usuario no se puede cambiar.</small></div><div><label>Foto de perfil</label><input type="file" id="editAvatarFile" accept="image/*"><small class="muted">Elige una foto de tu galería. Máximo 2MB.</small><img id="previewAvatar" style="width:60px;height:60px;border-radius:50%;object-fit:cover;margin-top:8px;display:none"></div><div class="full"><label>Biografía</label><input id="editBio" placeholder="Cuéntanos sobre ti"></div><button onclick="guardarPerfil()" class="btn-primary">Guardar cambios</button></div></div>
+<div class="card" id="cardKeysPerfil" style="display:none; margin-top:14px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+    <h3 style="margin:0;">Mis API Keys</h3>
+    <button onclick="verKeys()" class="btn-ghost" style="font-size:13px;">Actualizar Keys</button>
+  </div>
+  <p class="muted" style="font-size:13px;">Aquí aparece tu Key, tu Endpoint y el código listo para tu bot de WhatsApp. Solo dale a Copiar y pégalo en tu bot.</p>
+  <div id="misKeys"><p class="muted">Cargando tus Keys...</p></div>
+</div>
 <h2 class="section-title">APIs publicadas</h2><div id="susApis" class="grid"></div></main>
 <script src="app.js"></script><script>
 let perfilUser = (new URLSearchParams(location.search).get('u') || new URLSearchParams(location.search).get('user') || localStorage.getItem('username') || '').trim()
@@ -53,6 +61,7 @@ async function cargarPerfil(){
     if(miUser === u.username){
       document.getElementById('editBox').style.display = 'grid'
       document.getElementById('miCreditoBox').style.display = 'block'
+      document.getElementById('cardKeysPerfil').style.display = 'block'
       document.getElementById('editUsername').value = u.username
       document.getElementById('editBio').value = (u.perfil && u.perfil.bio) || u.bio || ''
       let rb = await fetch(SERVER + '/billetera', {headers:{Authorization:'Bearer '+localStorage.getItem('token')}})
@@ -61,6 +70,7 @@ async function cargarPerfil(){
         document.getElementById('perfilCredito').innerText = db.credito
         document.getElementById('perfilPremiumHasta').innerText = db.premium_hasta || u.premium_hasta || '-'
       }
+      verKeys()
     } else {
       document.getElementById('btnSeguir').style.display = 'inline-flex'
     }
