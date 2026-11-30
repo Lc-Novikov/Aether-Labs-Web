@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Panel Dev — Aether Labs</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Panel Dev — Aether Labs</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><style>.dot-online{width:10px;height:10px;border-radius:50%;background:#22c55e;display:inline-block;box-shadow:0 0 8px #22c55e}.dot-offline{width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 8px #ef4444}.dot-checking{width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block}.status-text{font-size:12px;font-weight:700}.test-box{background:#1A1430;border:1px solid #3D2F66;border-radius:10px;padding:12px;margin-top:10px;white-space:pre-wrap;font-size:12px;max-height:200px;overflow:auto}</style></head>
 <body><div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="grid-bg"></div></div>
 <header class="topbar"><a href="index.html" class="brand"><img src="logo-icon.png" class="brand-logo" alt="Aether Labs"><span>AETHER <em>LABS</em></span></a><a href="index.html" class="btn-ghost">Volver a la tienda</a></header>
 <main class="container">
@@ -17,7 +17,12 @@
   <div class="page-head"><div><h1>Panel de desarrollador</h1><p class="muted">Publica y gestiona tus APIs.</p></div><span class="pill-status"><span class="dot"></span><span id="estado">Verificando plan...</span></span></div>
   <div id="cajaGanancias" class="card"><h3>Mis ganancias</h3><p class="muted">Lo que ganas cuando otros compran tus APIs.</p><div style="font-size:22px; font-weight:800;">Pendiente: $<span id="gananciaPendiente">0</span></div><button onclick="convertirGanancias()" class="btn-primary">Convertir a créditos de mi cuenta</button><button onclick="intentarRetirar()" class="btn-ghost" disabled style="opacity:0.5; cursor:not-allowed;">Retirar a cuenta bancaria - Deshabilitado</button><p class="muted" style="font-size:12px;">Retiro deshabilitado por el momento. Solo puedes convertir a créditos.</p></div>
   <div id="cajaCreador" class="card" style="display:none;"><h3>Cuenta Creador - Aether Labs</h3><p class="muted">Tus APIs son oficiales. No usas el sistema de ganancias pendientes.</p><div style="font-size:15px; line-height:1.6;">Tu ganancia real es cuando un usuario <b>recarga saldo</b> para comprar tus APIs. Esos créditos ya son de la plataforma, no necesitan convertirse.</div></div>
-  <div class="card"><h3>Publicar nueva API</h3><div class="form-grid"><div><label>Nombre</label><input id="nombre" placeholder="Ej: Generador de imágenes"></div><div><label>Categoría</label><select id="categoria"><option>IA</option><option>Imagenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option><option>Descargas</option></select></div><div class="full"><label>Descripción</label><input id="descripcion" placeholder="Qué hace tu API"></div><div><label>Precio semanal ($)</label><input id="ps" type="number" value="1"></div><div><label>Precio mensual ($)</label><input id="pm" type="number" value="3"></div><div><label>Precio anual ($)</label><input id="pa" type="number" value="30"></div><div class="full"><label>Código o archivo .js</label><input type="file" id="archivo" accept=".js"><textarea id="codigo" rows="6" placeholder="export async function run(query, body){ return { mensaje: 'Hola desde mi API' } }"></textarea></div><button onclick="subir()" class="btn-primary large">Publicar API</button></div></div>
+  <div class="card"><h3>Publicar nueva API</h3><div class="form-grid"><div><label>Nombre</label><input id="nombre" placeholder="Ej: Generador de imágenes"></div><div><label>Categoría</label><select id="categoria"><option>IA</option><option>Imagenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option><option>Descargas</option></select></div><div class="full"><label>Descripción</label><input id="descripcion" placeholder="Qué hace tu API"></div><div><label>Precio semanal ($)</label><input id="ps" type="number" value="1"></div><div><label>Precio mensual ($)</label><input id="pm" type="number" value="3"></div><div><label>Precio anual ($)</label><input id="pa" type="number" value="30"></div>
+  <div class="full"><label>Query de prueba - para probar antes de publicar</label><input id="queryPrueba" placeholder="Ej: hola, https://ejemplo.com, etc." value="hola"><p class="muted" style="font-size:12px;">Esto es lo que se le mandará a tu API como <code>query</code> al probar.</p></div>
+  <div class="full"><label>Código o archivo .js</label><input type="file" id="archivo" accept=".js"><textarea id="codigo" rows="6" placeholder="export async function run(query, body){ return { mensaje: 'Hola desde mi API' } }"></textarea></div>
+  <div class="full" style="display:flex;gap:10px;flex-wrap:wrap;"><button onclick="probarAntesPublicar()" class="btn-ghost large">🧪 Probar API antes de publicar</button><button onclick="subir()" class="btn-primary large">Publicar API</button></div>
+  <div id="resultadoPrueba" class="full" style="display:none;"></div>
+  </div></div>
   <h2 class="section-title">Mis APIs</h2><div id="misApis" class="grid"></div>
 </div>
 </main>
@@ -48,8 +53,31 @@ async function cargar(){
     }
     let res = await fetch(SERVER+'/dev/mis-apis',{headers:{'Authorization':'Bearer '+devToken}})
     let d = await res.json(); let lista = d.misApis || []
-    document.getElementById('misApis').innerHTML=lista.map(a=>`<div class="card api-card"><span class="tag">${a.categoria}</span><h3>${a.nombre}</h3><p class="muted">${a.descripcion}</p><small>$${a.precio_semanal} / $${a.precio_mensual} / $${a.precio_anual} · ${a.likes} me gusta</small><br><button onclick="eliminar('${a.id}')" class="btn-ghost" style="margin-top:10px">Eliminar</button></div>`).join('')||'<p class="muted">Aún no has publicado APIs.</p>'
+    document.getElementById('misApis').innerHTML=lista.map(a=>`<div class="card api-card"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="tag">${a.categoria}</span><span id="status-${a.id}"><span class="dot-checking"></span> <span class="status-text" style="color:#f59e0b;">Verificando...</span></span></div><h3>${a.nombre}</h3><p class="muted">${a.descripcion}</p><small>$${a.precio_semanal} / $${a.precio_mensual} / $${a.precio_anual} · ${a.likes} me gusta</small><br><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;"><button onclick="verificarUna('${a.id}')" class="btn-ghost">Verificar estado</button><button onclick="eliminar('${a.id}')" class="btn-ghost">Eliminar</button></div></div>`).join('')||'<p class="muted">Aún no has publicado APIs.</p>'
+    lista.forEach(a=>verificarUna(a.id))
   }catch(e){ document.getElementById('loadingBox').style.display='none'; let b=document.getElementById('debugBox'); b.style.display='block'; b.innerHTML='<b>Error:</b> '+e.message }
+}
+async function verificarUna(id){
+  let el=document.getElementById('status-'+id); if(!el) return
+  el.innerHTML='<span class="dot-checking"></span> <span class="status-text" style="color:#f59e0b;">Verificando...</span>'
+  try{
+    let r=await fetch(SERVER+'/dev/api-status/'+id,{headers:{'Authorization':'Bearer '+devToken}})
+    let d=await r.json()
+    if(d.status==='online'){ el.innerHTML='<span class="dot-online"></span> <span class="status-text" style="color:#22c55e;">Online</span>' }
+    else{ el.innerHTML='<span class="dot-offline"></span> <span class="status-text" style="color:#ef4444;">Offline</span><br><small style="color:#FCA5A5;">'+(d.msg||'Error')+'</small>' }
+  }catch(e){ el.innerHTML='<span class="dot-offline"></span> <span class="status-text" style="color:#ef4444;">Offline</span>' }
+}
+async function probarAntesPublicar(){
+  let codigo=document.getElementById('codigo').value
+  let f=document.getElementById('archivo').files[0]
+  if(f){ codigo=await f.text() }
+  if(!codigo.trim()) return alert('Primero pega tu código o sube tu .js')
+  let query=document.getElementById('queryPrueba').value || 'hola'
+  let box=document.getElementById('resultadoPrueba'); box.style.display='block'; box.innerHTML='<div class="test-box">🧪 Probando tu API con query: "'+query+'"...</div>'
+  let r=await fetch(SERVER+'/dev/probar-api',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+devToken},body:JSON.stringify({codigo,query})})
+  let d=await r.json()
+  if(d.ok){ box.innerHTML='<div class="test-box" style="border-color:#22c55e;">✅ TU API FUNCIONA\n\nQuery: '+query+'\n\nResultado:\n'+JSON.stringify(d.resultado,null,2)+'\n\nYa puedes publicarla.</div>' }
+  else{ box.innerHTML='<div class="test-box" style="border-color:#ef4444;">❌ TU API TIENE ERROR\n\n'+d.msg+'</div>' }
 }
 async function subir(){ let form = new FormData(); form.append('nombre',document.getElementById('nombre').value); form.append('descripcion',document.getElementById('descripcion').value); form.append('categoria',document.getElementById('categoria').value); form.append('precio_semanal',document.getElementById('ps').value||1); form.append('precio_mensual',document.getElementById('pm').value||3); form.append('precio_anual',document.getElementById('pa').value||30); form.append('codigo',document.getElementById('codigo').value); let f=document.getElementById('archivo').files[0]; if(f) form.append('archivo',f); let res = await fetch(SERVER+'/dev/subir-api',{method:'POST',headers:{'Authorization':'Bearer '+devToken},body:form}); let d=await res.json(); alert(d.msg||d.error); if(d.ok) cargar() }
 async function eliminar(id){ if(!confirm('¿Eliminar esta API?')) return; await fetch(SERVER+'/dev/eliminar-api',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+devToken},body:JSON.stringify({id})}); cargar() }
