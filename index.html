@@ -1,47 +1,34 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aether Labs - Tienda de APIs</title><link rel="stylesheet" href="style.css"></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Aether Labs — Marketplace de APIs</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
 <body>
-<div class="bg-glow"></div>
-<header class="topbar">
-  <div class="logo">✦ <span>AETHER</span> LABS</div>
-  <nav id="nav">
-    <span id="userInfo"></span>
-    <a href="login.html" id="btnLogin" class="btn-ghost">Iniciar sesión</a>
-    <a href="register.html" id="btnRegister" class="btn-primary">Crear cuenta</a>
-    <a href="perfil.html" id="btnPerfil" style="display:none" class="btn-ghost">Mi Perfil</a>
-    <a href="dashboard-dev.html" id="btnDev" style="display:none" class="btn-ghost">Dashboard Dev</a>
-    <button onclick="logout()" id="btnLogout" style="display:none" class="btn-ghost">Salir</button>
-  </nav>
-</header>
+<div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="grid-bg"></div></div>
+<header class="topbar"><a href="index.html" class="brand"><span class="brand-mark">A</span><span>AETHER <em>LABS</em></span></a>
+<nav id="nav"><span id="userInfo"></span><a href="login.html" id="btnLogin" class="btn-ghost">Iniciar sesión</a><a href="register.html" id="btnRegister" class="btn-primary">Crear cuenta</a><a href="perfil.html" id="btnPerfil" style="display:none" class="btn-ghost">Mi perfil</a><a href="dashboard-dev.html" id="btnDev" style="display:none" class="btn-ghost">Panel Dev</a><button onclick="logout()" id="btnLogout" style="display:none" class="btn-ghost">Salir</button></nav></header>
 
 <section class="hero">
-  <span class="badge">● SERVER ONLINE - 64.20.54.50:25543</span>
-  <h1>Compra APIs.<br><span class="gradient">Crea. Publica. Gana.</span></h1>
-  <p>La tienda de APIs de Aether Labs. Compra APIs oficiales por $1 o hazte Dev Premium y publica las tuyas.</p>
-  <div class="hero-btns">
-    <button onclick="document.getElementById('lista').scrollIntoView({behavior:'smooth'})" class="btn-primary big">Explorar APIs →</button>
-    <button onclick="irPremium()" class="btn-ghost big">⭐ Hacerme Dev Premium - $5/mes</button>
-  </div>
-  <div class="stats">
-    <div><b>IA</b><span>Categorías</span></div><div><b>$1</b><span>Desde / semana</span></div><div><b>24/7</b><span>Server activo</span></div>
-  </div>
+  <span class="pill-status"><span class="dot"></span> Servidor activo · Plataforma en línea</span>
+  <h1>El marketplace de APIs<br><span>para crear productos reales.</span></h1>
+  <p>Compra APIs listas para usar, o publica las tuyas y genera ingresos. Infraestructura, pagos y claves en un solo lugar.</p>
+  <div class="hero-actions"><a href="#explorar" class="btn-primary large">Explorar APIs</a><button onclick="irPremium()" class="btn-ghost large">Ser Desarrollador Premium — $5/mes</button></div>
+  <div class="trust"><span>Pagos seguros</span><i></i><span>Claves instantáneas</span><i></i><span>Soporte 24/7</span></div>
 </section>
 
-<main class="container">
-  <h2 class="section-title">Explora APIs</h2>
-  <div class="filtros">
-    <select id="categoria" onchange="cargar()"><option value="">Todas las categorías</option><option>IA</option><option>Imágenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option></select>
-    <input id="buscar" placeholder="🔍 Buscar API..." oninput="cargar()">
-    <button onclick="verCarrito()" class="btn-primary">Carrito 🛒 (<span id="cartCount">0</span>)</button>
+<section class="features">
+  <div class="feature"><b>01</b><h3>Compra en segundos</h3><p>Elige un plan semanal, mensual o anual y recibe tu clave al instante.</p></div>
+  <div class="feature"><b>02</b><h3>Publica tus APIs</h3><p>Sube tu código, ponle precio y véndelo a toda la comunidad.</p></div>
+  <div class="feature"><b>03</b><h3>Escala sin límites</h3><p>Categorías organizadas, perfiles verificados y analítica de uso.</p></div>
+</section>
+
+<main class="container" id="explorar">
+  <div class="section-head"><div><h2>Explorar APIs</h2><p>Encuentra la API que tu proyecto necesita.</p></div></div>
+  <div class="toolbar">
+    <select id="categoria" onchange="cargar()"><option value="">Todas las categorías</option><option>IA</option><option>Imagenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option></select>
+    <input id="buscar" placeholder="Buscar por nombre..." oninput="cargar()">
+    <button onclick="verCarrito()" class="btn-primary">Carrito (<span id="cartCount">0</span>)</button>
   </div>
   <div id="lista" class="grid"></div>
-
-  <h2 class="section-title">🛒 Mi Carrito</h2>
-  <div id="carrito" class="card"><p>Vacío</p></div>
-
-  <h2 class="section-title">🔑 Mis Keys</h2>
-  <button onclick="verKeys()" class="btn-primary">Ver mis Keys</button>
-  <div id="keys"></div>
+  <h2 class="section-title">Carrito</h2><div id="carrito" class="card"><p class="muted">Tu carrito está vacío</p></div>
+  <h2 class="section-title">Mis claves de acceso</h2><button onclick="verKeys()" class="btn-primary">Ver mis claves</button><div id="keys" class="grid" style="margin-top:16px"></div>
 </main>
-<footer>© 2026 Aether Labs - Todos los derechos reservados</footer>
+<footer><div><b>AETHER LABS</b><p>Marketplace de APIs para desarrolladores.</p></div><div class="footer-links"><a href="login.html">Iniciar sesión</a><a href="register.html">Crear cuenta</a><a href="dashboard-dev.html">Panel Dev</a></div><span>© 2026 Aether Labs. Todos los derechos reservados.</span></footer>
 <script src="app.js"></script></body></html>
