@@ -55,8 +55,10 @@ function pintarMenu(){
   menu.innerHTML = `Hola, @${u} <button onclick="document.getElementById('cardKeys').scrollIntoView({behavior:'smooth'});verKeys()" class="btn-ghost">🔑 Mis Keys</button> <a href="perfil.html" class="btn-ghost">Mi Perfil</a> <a href="dashboard-dev.html" class="btn-ghost">Subir API</a> <button onclick="logout()" class="btn-ghost">Salir</button>`
 }
 async function cargarEvento(){
+  try{
   let r=await fetch(SERVER+'/evento-activo'); let e=await r.json()
   if(e && e.nombre){ document.getElementById('bannerEvento').style.display='block'; document.getElementById('textoEvento').innerText=e.nombre+' - '+e.descuento+'% de descuento en todo'; document.getElementById('subEvento').innerText='Del '+e.inicio+' al '+e.fin }
+  }catch{}
 }
 async function cargarCategorias(){
   try{
@@ -159,6 +161,17 @@ async function pagarCarritoSeleccionado(){
   let d=await res.json()
   if(!d.ok){ if(d.msg.includes('No tienes suficientes')){ if(confirm(d.msg+'. Quieres recargar con Yape ahora?')) abrirRecarga(); return } return alert(d.msg) }
   alert(d.msg+'. Te quedan $'+d.credito_restante+' de crédito. Tu API Key ya está en Mis API Keys 👇'); cargarBilletera(); cargarCarrito(); verKeys(); document.getElementById('cardKeys').scrollIntoView({behavior:'smooth'})
+}
+async function verKeys(){
+  let box = document.getElementById('misKeys'); let token = localStorage.getItem('token')
+  if(!token){ box.innerHTML = '<p class="muted">Inicia sesión para ver tus Keys.</p>'; return }
+  box.innerHTML = '<p class="muted">Cargando tus Keys...</p>'
+  try{
+    let r = await fetch(SERVER + '/mis-keys', {headers:{Authorization:'Bearer '+token}})
+    let lista = await r.json()
+    if(!lista || !lista.length){ box.innerHTML = '<p class="muted">Aún no tienes Keys. Compra una API y aparece aquí al instante.</p>'; return }
+    box.innerHTML = lista.map(k=>`<div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;margin:10px 0;"><b>${k.nombre}</b> <span style="color:#38bdf8;">${k.categoria}</span> - ${k.plan} - Expira: ${k.expira}<br><code style="word-break:break-all;font-size:12px;color:#a5f3fc;">${k.key}</code><br><button onclick="navigator.clipboard.writeText('${k.key}');alert('Key copiada')" class="btn-ghost" style="margin-top:6px;font-size:12px;">Copiar Key</button></div>`).join('')
+  }catch(e){ box.innerHTML = '<p style="color:#f87171;">No se pudo conectar con el servidor.</p>' }
 }
 pintarMenu(); cargarEvento(); cargarCategorias(); cargarApis(); cargarBilletera(); cargarCarrito(); if(localStorage.getItem('token')) verKeys()
 </script></body></html>
