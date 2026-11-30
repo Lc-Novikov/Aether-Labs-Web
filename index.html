@@ -9,7 +9,6 @@
 <input id="buscar" placeholder="Buscar API..." oninput="cargarApis()">
 <select id="filtroCat" onchange="cargarApis()"><option value="">Todas las categorías</option><option>IA</option><option>Imagenes</option><option>Videos</option><option>Utilidades</option><option>Juegos</option><option>Música</option><option>Herramientas</option></select>
 <div id="listaApis" class="grid" style="margin-top:14px;"></div>
-
 <div class="card" style="margin-top:20px;">
   <div style="display:flex; justify-content:space-between; align-items:center;"><h2 style="margin:0;">Mi Billetera</h2><button onclick="abrirRecarga()" class="btn-primary">Recargar</button></div>
   <p class="muted" style="font-size:13px;">Tus créditos son en USD. Con ellos compras Premium y APIs sin pagar por cada producto.</p>
@@ -24,10 +23,9 @@
     <button onclick="crearRecarga()" class="btn-primary full large">Crear recarga</button>
     <div id="pasoOperacion" style="display:none; margin-top:12px;"><label>Número de operación de Yape</label><input id="operacionRecarga" placeholder="Ej: 12345678"><button onclick="confirmarRecarga()" class="btn-primary full">Confirmar pago</button><p class="muted" style="font-size:12px;">Paga el monto exacto a Aether Labs en Yape y pega tu número de operación.</p></div>
   </div>
-  <div style="margin-top:12px; border-top:1px solid #1e293b; padding-top:12px;"><label>Canjear código</label><input id="inputCanje" placeholder="Código de 6 dígitos" maxlength="6"><button onclick="canjearCodigo()" class="btn-ghost full">Canjear</button></div>
-  <div style="margin-top:12px;"><label>Cupón de descuento</label><input id="inputCupon" placeholder="Ej: BIENVENIDO"><button onclick="aplicarCupon()" class="btn-ghost full">Aplicar cupón</button><p id="infoCupon" class="muted" style="font-size:12px;"></p></div>
+  <div style="margin-top:12px; border-top:1px solid #1e293b; padding-top:12px;"><label>Canjear código - 10 caracteres</label><input id="inputCanje" placeholder="Ej: MLjgyH5J8n" maxlength="10"><button onclick="canjearCodigo()" class="btn-ghost full">Canjear</button></div>
+  <div style="margin-top:12px;"><label>Cupón de descuento - 10 caracteres</label><input id="inputCupon" placeholder="Ej: BIENVENIDO" maxlength="10"><button onclick="aplicarCupon()" class="btn-ghost full">Aplicar cupón</button><p id="infoCupon" class="muted" style="font-size:12px;"></p></div>
 </div>
-
 <div class="card" style="margin-top:20px;">
   <div style="display:flex; justify-content:space-between; align-items:center;"><h2 style="margin:0;">Carrito</h2><button onclick="vaciarCarrito()" class="btn-ghost" style="font-size:13px;">Vaciar todo</button></div>
   <p class="muted" style="font-size:13px;">Marca los productos que quieres pagar. El total es solo de los marcados.</p>
@@ -43,6 +41,11 @@
 <script src="app.js"></script>
 <script>
 let carritoData=[]; let tasasGlobal={}; let recargaActualId=null
+function pintarMenu(){
+  let menu = document.getElementById('menuUser'); let t = localStorage.getItem('token'); let u = localStorage.getItem('username')
+  if(!t){ menu.innerHTML = `<a href="login.html" class="btn-ghost">Iniciar sesión</a> <a href="register.html" class="btn-primary">Crear cuenta</a>`; return }
+  menu.innerHTML = `Hola, @${u} <a href="perfil.html" class="btn-ghost">Mi Perfil</a> <a href="dashboard-dev.html" class="btn-ghost">Subir API</a> <button onclick="logout()" class="btn-ghost">Salir</button>`
+}
 async function cargarEvento(){
   let r=await fetch(SERVER+'/evento-activo'); let e=await r.json()
   if(e && e.nombre){ document.getElementById('bannerEvento').style.display='block'; document.getElementById('textoEvento').innerText=e.nombre+' - '+e.descuento+'% de descuento en todo'; document.getElementById('subEvento').innerText='Del '+e.inicio+' al '+e.fin }
@@ -84,12 +87,16 @@ async function confirmarRecarga(){
   let d=await res.json(); alert(d.msg); if(d.ok) document.getElementById('pasoOperacion').style.display='none'
 }
 async function canjearCodigo(){
-  let r=await fetch(SERVER+'/canjear',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({codigo:document.getElementById('inputCanje').value})})
+  let codigo = document.getElementById('inputCanje').value.trim()
+  if(!codigo || codigo.length !== 10) return alert('El código debe tener exactamente 10 caracteres')
+  let r=await fetch(SERVER+'/canjear',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({codigo})})
   let d=await r.json(); alert(d.msg); if(d.ok) cargarBilletera()
 }
 async function aplicarCupon(){
+  let codigo = document.getElementById('inputCupon').value.trim().toUpperCase()
+  if(!codigo || codigo.length !== 10) return alert('El cupón debe tener exactamente 10 caracteres')
   let total=carritoData.filter(it=>it.seleccionado).reduce((s,it)=>{ let p=it.plan==='semanal'?it.precio_semanal:it.plan==='mensual'?it.precio_mensual:it.precio_anual; return s+p*it.cantidad },0)
-  let r=await fetch(SERVER+'/cupon/validar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({codigo:document.getElementById('inputCupon').value,total})})
+  let r=await fetch(SERVER+'/cupon/validar',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({codigo,total})})
   let d=await r.json(); if(!d.ok) return alert(d.msg)
   document.getElementById('infoCupon').innerText='Cupón aplicado. Descuento: $'+d.descuento+'. Total final: $'+d.total_final
 }
@@ -131,11 +138,12 @@ async function vaciarCarrito(){
 async function pagarCarritoSeleccionado(){
   let sel=carritoData.filter(it=>it.seleccionado); if(!sel.length) return alert('Marca al menos 1 producto para pagar')
   let seleccionados=sel.map(it=>({api_id:it.api_id,plan:it.plan,cantidad:it.cantidad}))
-  let cupon=document.getElementById('inputCupon').value
+  let cupon=document.getElementById('inputCupon').value.trim().toUpperCase()
+  if(cupon && cupon.length !== 10) cupon = ''
   let res=await fetch(SERVER+'/billetera/comprar-carrito',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('token')},body:JSON.stringify({seleccionados,cupon})})
   let d=await res.json()
   if(!d.ok){ if(d.msg.includes('No tienes suficientes')){ if(confirm(d.msg+'. Quieres recargar ahora?')) abrirRecarga(); return } return alert(d.msg) }
   alert(d.msg+'. Te quedan $'+d.credito_restante+' de crédito'); cargarBilletera(); cargarCarrito()
 }
-cargarEvento(); cargarApis(); cargarBilletera(); cargarCarrito()
+pintarMenu(); cargarEvento(); cargarApis(); cargarBilletera(); cargarCarrito()
 </script></body></html>
