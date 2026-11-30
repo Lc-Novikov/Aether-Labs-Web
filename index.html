@@ -4,7 +4,6 @@
 <div class="bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="grid-bg"></div></div>
 <header class="topbar"><a href="index.html" class="brand"><span class="brand-mark">A</span><span>AETHER <em>LABS</em></span></a>
 <nav id="nav"><span id="userInfo"></span><a href="login.html" id="btnLogin" class="btn-ghost">Iniciar sesión</a><a href="register.html" id="btnRegister" class="btn-primary">Crear cuenta</a><a href="perfil.html" id="btnPerfil" style="display:none" class="btn-ghost">Mi perfil</a><a href="dashboard-dev.html" id="btnDev" style="display:none" class="btn-ghost">Panel Dev</a><button onclick="logout()" id="btnLogout" style="display:none" class="btn-ghost">Salir</button></nav></header>
-
 <section class="hero">
   <span class="pill-status"><span class="dot"></span> Servidor activo · Plataforma en línea</span>
   <h1>El marketplace de APIs<br><span>para crear productos reales.</span></h1>
@@ -12,13 +11,26 @@
   <div class="hero-actions"><a href="#explorar" class="btn-primary large">Explorar APIs</a><button onclick="irPremium()" class="btn-ghost large">Ser Desarrollador Premium — $5/mes</button></div>
   <div class="trust"><span>Pagos seguros</span><i></i><span>Claves instantáneas</span><i></i><span>Soporte 24/7</span></div>
 </section>
-
 <section class="features">
   <div class="feature"><b>01</b><h3>Compra en segundos</h3><p>Elige un plan semanal, mensual o anual y recibe tu clave al instante.</p></div>
   <div class="feature"><b>02</b><h3>Publica tus APIs</h3><p>Sube tu código, ponle precio y véndelo a toda la comunidad.</p></div>
   <div class="feature"><b>03</b><h3>Escala sin límites</h3><p>Categorías organizadas, perfiles verificados y analítica de uso.</p></div>
 </section>
-
+<section class="container" style="padding-top:0;padding-bottom:0">
+  <div class="section-head"><div><h2>Anuncios oficiales</h2><p>Actualizaciones y avisos de Aether Labs.</p></div><a href="perfil.html?u=AetherLabs" class="btn-ghost">Ver perfil oficial</a></div>
+  <div id="anuncios" class="grid" style="margin-top:18px"></div>
+</section>
+<div id="publicarAnuncioBox" class="container" style="display:none;padding-top:0">
+  <div class="card">
+    <h3>Publicar anuncio oficial</h3>
+    <div class="form-grid">
+      <div><label>Título</label><input id="anuncioTitulo" placeholder="Ej: Nueva API de IA disponible"></div>
+      <div><label>Tipo</label><select id="anuncioTipo"><option value="aviso">Aviso</option><option value="actualizacion">Actualización</option><option value="nueva_api">Nueva API</option><option value="oferta">Oferta</option></select></div>
+      <div class="full"><label>Mensaje</label><textarea id="anuncioMensaje" rows="3" placeholder="Escribe el anuncio para todos los usuarios..."></textarea></div>
+      <button onclick="publicarAnuncio()" class="btn-primary">Publicar anuncio</button>
+    </div>
+  </div>
+</div>
 <main class="container" id="explorar">
   <div class="section-head"><div><h2>Explorar APIs</h2><p>Encuentra la API que tu proyecto necesita.</p></div></div>
   <div class="toolbar">
@@ -31,4 +43,41 @@
   <h2 class="section-title">Mis claves de acceso</h2><button onclick="verKeys()" class="btn-primary">Ver mis claves</button><div id="keys" class="grid" style="margin-top:16px"></div>
 </main>
 <footer><div><b>AETHER LABS</b><p>Marketplace de APIs para desarrolladores.</p></div><div class="footer-links"><a href="login.html">Iniciar sesión</a><a href="register.html">Crear cuenta</a><a href="dashboard-dev.html">Panel Dev</a></div><span>© 2026 Aether Labs. Todos los derechos reservados.</span></footer>
+<div id="modalYape" class="modal" style="display:none">
+  <div class="modal-box yape-modal">
+    <button onclick="cerrarYape()" class="modal-close">×</button>
+    <div class="yape-header">
+      <div class="yape-logo">Yape</div>
+      <h2>Pagar con Yape</h2>
+      <p class="muted">Pago seguro · Aether Labs</p>
+    </div>
+    <div class="yape-total-box">
+      <span>Total a pagar</span>
+      <b id="yapeTotal">$0</b>
+      <small id="yapeMonto" class="muted">S/ 0.00 aprox.</small>
+    </div>
+    <div class="yape-steps-new">
+      <div class="yape-step active" id="yapePaso1">
+        <span class="step-num">1</span>
+        <div><b>Abre tu Yape</b><p>Te abrirá la app de Yape en tu celular.</p></div>
+      </div>
+      <div class="yape-step" id="yapePaso2">
+        <span class="step-num">2</span>
+        <div><b>Paga a <span id="yapeTitular">Aether Labs</span></b><p>Busca Aether Labs en Yape y paga el total exacto. Luego aprueba la compra en tu app.</p></div>
+      </div>
+      <div class="yape-step" id="yapePaso3">
+        <span class="step-num">3</span>
+        <div><b>Confirma tu pago</b><p>Pega tu número de operación que te da Yape al pagar.</p></div>
+      </div>
+    </div>
+    <button onclick="abrirAppYape()" class="btn-yape large full">Abrir Yape para pagar</button>
+    <button onclick="confirmarYapePaso2()" class="btn-ghost full" style="margin-top:8px">Ya pagué en Yape, continuar</button>
+    <div style="margin-top:14px">
+      <label>Número de operación de Yape</label>
+      <input id="yapeOperacion" placeholder="Ej: 12345678" inputmode="numeric">
+      <button onclick="confirmarYape()" class="btn-primary full large" style="margin-top:10px">Confirmar pago</button>
+    </div>
+    <p class="muted" style="font-size:12px;text-align:center;margin-top:12px">Al pagar, Yape te pedirá aprobar la compra en tu app. Tu pago será verificado por Aether Labs y tus claves se entregarán al confirmarse.</p>
+  </div>
+</div>
 <script src="app.js"></script></body></html>
