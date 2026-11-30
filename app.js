@@ -3,7 +3,6 @@ let token = localStorage.getItem('token')
 let username = localStorage.getItem('username')
 function logout(){ localStorage.clear(); location.href='index.html' }
 
-// Esta funcion es la vieja de la tienda, la dejo segura para que no rompa index.html nuevo
 async function cargar(){
   let cat = document.getElementById('categoria')?.value || ''
   let buscar = document.getElementById('buscar')?.value || ''
@@ -41,44 +40,36 @@ async function verCarrito(){
   if(!cc || !car) return
   let res = await fetch(SERVER+'/carrito',{headers:{'Authorization':'Bearer '+token}}); let items = await res.json()
   cc.innerText=items.length
-  car.innerHTML = items.length ? items.map(i=>`<div class="cart-item"><span>${i.nombre}</span><span>${i.plan} - $${i.plan==='semanal'?i.precio_semanal:i.plan==='mensual'?i.precio_mensual:i.precio_anual}</span></div>`).join('')+`<button onclick="abrirPagoYape('carrito')" class="btn-primary">Pagar con Yape</button>` : '<p class="muted">Tu carrito está vacío</p>'
+  // SOLO MUESTRA EL CARRITO, NO HAY BOTON DE YAPE AQUI. SE PAGA SOLO CON CREDITOS EN index.html
+  car.innerHTML = items.length ? items.map(i=>`<div class="cart-item"><span>${i.nombre}</span><span>${i.plan} - $${i.plan==='semanal'?i.precio_semanal:i.plan==='mensual'?i.precio_mensual:i.precio_anual}</span></div>`).join('') : '<p class="muted">Tu carrito está vacío</p>'
 }
-let pagoActual = null
-async function abrirPagoYape(tipo){
-  if(!token) return location.href='login.html'
-  let res = await fetch(SERVER+'/pago/yape/crear',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({tipo})})
-  let d = await res.json(); if(!d.ok) return alert(d.msg)
-  pagoActual = d.pago_id
-  document.getElementById('yapeTotal').innerText = '$' + d.total
-  document.getElementById('yapeTitular').innerText = d.titular
-  document.getElementById('yapeMonto').innerText = 'S/ ' + (d.total * 3.75).toFixed(2) + ' aprox.'
-  document.getElementById('yapeOperacion').value = ''
-  document.getElementById('yapePaso1').classList.add('active')
-  document.getElementById('yapePaso2').classList.remove('active')
-  document.getElementById('yapePaso3').classList.remove('active')
-  document.getElementById('modalYape').style.display='flex'
+// ===== MIS KEYS =====
+async function verKeys(){
+  let k = document.getElementById('misKeys');
+  if(!k) return;
+  if(!token || !username){ k.innerHTML = '<p class="muted">Inicia sesión para ver tus Keys.</p>'; return; }
+  k.innerHTML = '<p class="muted">Cargando tus Keys...</p>';
+  try{
+    let res = await fetch(SERVER+'/mis-keys/'+username,{headers:{'Authorization':'Bearer '+token}});
+    let keys = await res.json();
+    if(!keys || !keys.length){ k.innerHTML = '<p class="muted">Sin compras todavía. Compra una API con créditos y aquí aparecerá tu API Key al instante.</p>'; return; }
+    k.innerHTML = keys.map(k=>`
+      <div class="card key-card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="color:#0F172A">${k.api_id}</b><span style="background:${k.activa ? '#DCFCE7' : '#FEE2E2'};color:${k.activa ? '#166534' : '#991B1B'};padding:5px 10px;border-radius:100px;font-size:12px;font-weight:700">${k.activa ? '✅ Activa' : '❌ Inactiva'} - ${k.plan}</span></div>
+        <code style="word-break:break-all;background:#0F172A;color:#fff;padding:10px;border-radius:8px;display:block;margin:10px 0">${k.key}</code>
+        <small class="muted">Expira: ${new Date(k.expira).toLocaleDateString('es-PE')} | Usa: curl ${SERVER}/usar/${k.api_id} -H "x-api-key: ${k.key}"</small>
+        <div style="display:flex;gap:8px;margin-top:10px"><button onclick="navigator.clipboard.writeText('${k.key}');alert('Key copiada ✅')" class="btn-primary" style="padding:9px 14px;font-size:13px">📋 Copiar Key</button><button onclick="probarKey('${k.api_id}','${k.key}')" class="btn-ghost" style="padding:9px 14px;font-size:13px">▶ Probar API</button></div>
+      </div>`).join('');
+  }catch(e){ k.innerHTML = '<p style="color:red">No se pudo conectar con el servidor.</p>'; }
 }
-function abrirAppYape(){
-  window.location.href = 'yape://'
-  setTimeout(()=>{ window.open('https://www.yape.com.pe/','_blank') }, 800)
-  document.getElementById('yapePaso1').classList.remove('active')
-  document.getElementById('yapePaso2').classList.add('active')
+async function probarKey(api_id, key){
+  try{
+    let res = await fetch(SERVER + '/usar/' + api_id, { headers: { 'x-api-key': key } });
+    let data = await res.json();
+    alert('Respuesta de la API:\n' + JSON.stringify(data, null, 2));
+  }catch(e){ alert('Error al probar: ' + e.message) }
 }
-function confirmarYapePaso2(){
-  document.getElementById('yapePaso2').classList.remove('active')
-  document.getElementById('yapePaso3').classList.add('active')
-  document.getElementById('yapeOperacion').focus()
-}
-function cerrarYape(){ document.getElementById('modalYape').style.display='none' }
-async function confirmarYape(){
-  let op = document.getElementById('yapeOperacion').value
-  if(!op || op.length < 4) return alert('Pon tu número de operación de Yape')
-  let res = await fetch(SERVER+'/pago/yape/confirmar',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({pago_id: pagoActual, operacion: op})})
-  let d = await res.json(); alert(d.msg); if(d.ok){ cerrarYape(); verCarrito() }
-}
-async function verKeys(){ let k = document.getElementById('keys'); if(!k) return; let res = await fetch(SERVER+'/mis-keys/'+username,{headers:{'Authorization':'Bearer '+token}}); let keys=await res.json(); k.innerHTML=keys.map(k=>`<div class="card key-card"><b>${k.api_id}</b><span>${k.plan}</span><code>${k.key}</code><small>Expira: ${k.expira}</small></div>`).join('')||'<p class="muted">Sin compras todavía</p>' }
 async function like(api_id){ if(!token) return location.href='login.html'; await fetch(SERVER+'/like/'+api_id,{method:'POST',headers:{'Authorization':'Bearer '+token}}); cargar() }
-async function irPremium(){ abrirPagoYape('premium') }
 if(document.getElementById('lista')){ cargar(); verCarrito() }
 async function cargarAnuncios(){
   let el = document.getElementById('anuncios'); if(!el) return
